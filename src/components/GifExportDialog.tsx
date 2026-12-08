@@ -45,7 +45,6 @@ interface Props {
   imgAspect: number
   settings: StickerSettings
   progress: number | null
-  initialFormat: AnimFormat
   /** The finished file, shown for a gesture-driven save. */
   result: AnimResult | null
   onClearResult: () => void
@@ -59,7 +58,6 @@ export function GifExportDialog({
   imgAspect,
   settings,
   progress,
-  initialFormat,
   result,
   onClearResult,
   onExport,
@@ -67,15 +65,10 @@ export function GifExportDialog({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
   const lastImageRef = useRef<ImageBitmap | null | undefined>(undefined)
-  const [format, setFormat] = useState<AnimFormat>(initialFormat)
+  const [format, setFormat] = useState<AnimFormat>("gif")
   const [anim, setAnim] = useState<GifAnim>("sweep")
   const [background, setBackground] = useState<GifBackground>("transparent")
   const [speed, setSpeed] = useState(1)
-
-  // follow the entry point (GIF vs MP4 menu item)
-  useEffect(() => {
-    if (open) setFormat(initialFormat)
-  }, [open, initialFormat])
 
   // video cannot carry transparency
   const effectiveBackground =

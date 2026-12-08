@@ -35,12 +35,12 @@ Holosticker 本地复刻工程：Vite + React 19 + TypeScript + Tailwind CSS v4 
 
 ## 架构速览
 
-- `src/lib/three-renderer.ts` — 全部 3D 渲染：自定义 GLSL 全息箔着色器（VERT/FRAG）、精确欧氏距离变换（EDT）模切边、peel 几何、PNG/GIF/GLB 导出（`HoloRenderer` 类）。
+- `src/lib/three-renderer.ts` — 全部 3D 渲染：自定义 GLSL 全息箔着色器（VERT/FRAG）、精确欧氏距离变换（EDT）模切边、peel 几何、PNG/GIF/视频导出（`HoloRenderer` 类）。
 - `src/lib/settings.ts` — `StickerSettings` 接口、默认值、peel 角度表。
 - `src/components/Sidebar.tsx` — 参数编辑面板。
 - `src/components/StickerCanvas.tsx` — 主画布 + 渲染循环。
 - `src/App.tsx` — 状态、上传、导出编排、工具栏、对话框。
-- `src/lib/react-export.ts` — 单文件 React 组件导出；`src/lib/load-image.ts` — 图片加载。
+- `src/lib/load-image.ts` — 图片加载。
 
 ## 常用命令
 
