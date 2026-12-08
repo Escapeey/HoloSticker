@@ -264,6 +264,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `00f3954` | 2026-12-08 15:23 | feat: 移除侧边栏揭起方向盘与程度滑杆（v0.8.0） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.8.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.8.0 = feat commit `00f3954` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.8.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.8.0` 可定位。
+  | `b35b582` | 2026-12-08 15:24 | docs: v0.8.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.8.0 = feat commit `00f3954` + docs commit `b35b582` + 本 hash 回填 commit；tag `v0.8.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.8.0` 可定位。
 - **关键决策**：v0.6.0 画布左键拖动已完整覆盖揭起控制，方向盘/滑杆为冗余入口，整段删除而非隐藏；`defaultPeelAmount`（v0.4.1 为方向盘引入）随之成为死代码一并删除，`PeelDirection`/`peelAngles` 保留供拖动手势使用；抚平入口只剩拖回按住点或「重置」，触屏失去揭起入口的风险按用户要求接受并记录于变更文档。
