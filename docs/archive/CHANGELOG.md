@@ -126,6 +126,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `1378f0f` | 2026-12-08 12:34 | fix: 平贴状态点方向键自动赋予默认揭起程度（v0.4.1） |
-  | `DOCS_HASH` | DOCS_TIME | docs: v0.4.1 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.4.1 = fix commit `1378f0f` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.4.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.1` 可定位。
+  | `2e7a4bb` | 2026-12-08 12:43 | docs: v0.4.1 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.4.1 = fix commit `1378f0f` + docs commit `2e7a4bb` + 本 hash 回填 commit；tag `v0.4.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.1` 可定位。
 - **关键决策**：仅平贴（peelAmount === 0）时补默认 0.31，已揭起时换方向不覆盖滑杆微调值——满足「纯按钮控制揭起、滑杆只做后续调整」。默认值提为 settings.ts 导出常量 defaultPeelAmount，与历史默认手感一致。中心○归零键与 radio 选中语义不变。
