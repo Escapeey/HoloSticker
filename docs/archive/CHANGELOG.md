@@ -119,13 +119,13 @@
 - **时间点**（UTC+8）：
   - 2026-12-08 12:30–12:33 定位 v0.4.0 回归（默认平贴后方向键只改方向、程度仍 0）；settings.ts 新增 defaultPeelAmount = 0.31 常量，Sidebar 方向键平贴时补默认程度、已揭起时保留滑杆值；
   - 2026-12-08 12:34 `tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.4.1、README 同步、撰写变更文档 v0-4-1.md；
-  - FIX_TIME fix 提交（含变更文档 v0-4-1.md）；随后回填本日志，docs 提交并打 tag。
+  - 2026-12-08 12:34 fix 提交（含变更文档 v0-4-1.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-4-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `FIX_HASH` | FIX_TIME | fix: 平贴状态点方向键自动赋予默认揭起程度（v0.4.1） |
+  | `1378f0f` | 2026-12-08 12:34 | fix: 平贴状态点方向键自动赋予默认揭起程度（v0.4.1） |
   | `DOCS_HASH` | DOCS_TIME | docs: v0.4.1 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.4.1 = fix commit `FIX_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.4.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.1` 可定位。
+- **版本 commit 位置总结**：v0.4.1 = fix commit `1378f0f` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.4.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.1` 可定位。
 - **关键决策**：仅平贴（peelAmount === 0）时补默认 0.31，已揭起时换方向不覆盖滑杆微调值——满足「纯按钮控制揭起、滑杆只做后续调整」。默认值提为 settings.ts 导出常量 defaultPeelAmount，与历史默认手感一致。中心○归零键与 radio 选中语义不变。
