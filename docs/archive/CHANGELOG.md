@@ -153,13 +153,13 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 14:20–14:23 StickerCanvas 新增原生非 passive wheel 监听（React onWheel 为 passive 无法 preventDefault），滚轮 patch size（上滚放大、一格 ≈ 10%，clamp 0.3–1、步进 0.01），sizeRef 防快速滚动丢增量；App 传入 patch、提示胶囊改「中键拖动旋转 · 滚轮调尺寸」；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.5.0、README 同步、撰写变更文档 v0-5-0.md；
-  - FEAT_TIME feat 提交（含变更文档 v0-5-0.md）；随后回填本日志，docs 提交并打 tag。
+  - 2026-12-08 14:24 feat 提交（含变更文档 v0-5-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-5-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `FEAT_HASH` | FEAT_TIME | feat: 滚轮（中键滚动）调节贴纸尺寸（v0.5.0） |
+  | `2d9f005` | 2026-12-08 14:24 | feat: 滚轮（中键滚动）调节贴纸尺寸（v0.5.0） |
   | `DOCS_HASH` | DOCS_TIME | docs: v0.5.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.5.0 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.5.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.5.0` 可定位。
+- **版本 commit 位置总结**：v0.5.0 = feat commit `2d9f005` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.5.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.5.0` 可定位。
 - **关键决策**：滚轮与滑杆共用同一 settings.size（经 App 的稳定 patch），双向同步零额外状态；原生非 passive 监听才能拦截页面滚动/浏览器缩放；取值 clamp [0.3,1] 且对齐滑杆步进 0.01；sizeRef 先写后提交，连续滚动不丢增量。ctrl+滚轮（触控板捏合）在画布上同样映射为贴纸缩放。
