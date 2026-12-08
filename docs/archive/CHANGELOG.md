@@ -281,6 +281,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `ad697f6` | 2026-12-08 15:34 | feat: 页面格式对齐 PerlerBeads——顶栏/面板卡片/页脚（v0.9.0） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.9.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.9.0 = feat commit `ad697f6` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.9.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.9.0` 可定位。
+  | `80bc478` | 2026-12-08 15:34 | docs: v0.9.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.9.0 = feat commit `ad697f6` + docs commit `80bc478` + 本 hash 回填 commit；tag `v0.9.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.9.0` 可定位。
 - **关键决策**：配色 token 两边本就一致（PerlerBeads 移植自本工程），本次只动布局 chrome、渲染链路零改动；断点用 `min-[900px]:` 精确对齐 PerlerBeads 而非 Tailwind md；凹陷画布阴影仍由 StickerCanvas 内覆盖层绘制（外层 box-shadow 会被 canvas 遮住）；版本号从 package.json 导入避免徽章/页脚手抄漂移；移动端改为 PerlerBeads 同款侧栏在上整页滚动（语义变化记录于变更文档）。
