@@ -247,6 +247,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `6b46410` | 2026-12-08 15:13 | chore: 内置图案预设更换为带背景新版素材（v0.7.1） |
-  | `DOCS_HASH` | DOCS_TIME | docs: v0.7.1 开发者日志（回填 chore commit 信息） |
-- **版本 commit 位置总结**：v0.7.1 = chore commit `6b46410` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.7.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.1` 可定位。
+  | `79ce4f9` | 2026-12-08 15:14 | docs: v0.7.1 开发者日志（回填 chore commit 信息） |
+- **版本 commit 位置总结**：v0.7.1 = chore commit `6b46410` + docs commit `79ce4f9` + 本 hash 回填 commit；tag `v0.7.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.1` 可定位。
 - **关键决策**：按用户说明 + MD5 核对只换 7 张（哈基米不变）；素材原样引入不压缩（用户自有资产），体积增至约 27MB 的风险与缩略图优化建议记录于变更文档；新 PNG 仍无 alpha，模切行为与 v0.7.0 一致。
