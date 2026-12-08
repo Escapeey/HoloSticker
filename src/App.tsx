@@ -341,10 +341,21 @@ export default function App() {
           </div>
         </section>
       </main>
-      {/* footer, same chrome as PerlerBeads: name + version left, docs hint right */}
-      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
+      {/* footer: name + version left, developer + upstream repo right */}
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
         <span>HoloSticker v{pkg.version}</span>
-        <span>变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md</span>
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="shrink-0">开发者:d00944037</span>
+          <a
+            href="https://github.com/Escapeey/HoloSticker"
+            target="_blank"
+            rel="noreferrer"
+            title="https://github.com/Escapeey/HoloSticker.git"
+            className="truncate transition-colors hover:text-apricot"
+          >
+            上库：https://github.com/Escapeey/HoloSticker.git
+          </a>
+        </span>
       </footer>
       <GifExportDialog
         open={gifDialogOpen}
