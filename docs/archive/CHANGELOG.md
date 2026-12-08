@@ -284,3 +284,20 @@
   | `80bc478` | 2026-12-08 15:34 | docs: v0.9.0 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.9.0 = feat commit `ad697f6` + docs commit `80bc478` + 本 hash 回填 commit；tag `v0.9.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.9.0` 可定位。
 - **关键决策**：配色 token 两边本就一致（PerlerBeads 移植自本工程），本次只动布局 chrome、渲染链路零改动；断点用 `min-[900px]:` 精确对齐 PerlerBeads 而非 Tailwind md；凹陷画布阴影仍由 StickerCanvas 内覆盖层绘制（外层 box-shadow 会被 canvas 遮住）；版本号从 package.json 导入避免徽章/页脚手抄漂移；移动端改为 PerlerBeads 同款侧栏在上整页滚动（语义变化记录于变更文档）。
+
+---
+
+## v0.10.0 — 揭起手势改为「拖动方向 + 距离」控制
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 15:36–15:41 用户要求揭起不由按下位置控制、改由拖动方向与距离控制，且从图片右下角拖到左上角恰好全部揭开：HoloRenderer 新增 `getStickerDiagonalPx()`（读自身 camera.fov / camera.position.z / mesh.scale / mapAspect，按 updateGeometry 同款 sx/sy 归一化换算 CSS 像素对角线）；StickerCanvas 删除按下位置量化分支与 `peelDragPx=600`，peelRef 精简为 {x0,y0,diag,lastAmount,lastDir}，移动时方向量化取反向扇区为揭起侧、程度绝对映射 `0.9 × 拖动距离 / 图片对角线`（4px 死区、0.01 步进、0–0.9 夹取），拖回按下点抚平；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.0、README 同步、撰写变更文档 v0-10-0.md；
+  - 2026-12-08 FEAT_TIME feat 提交（含变更文档 v0-10-0.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-10-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | feat: 揭起手势改为拖动方向+距离控制，图片对角线标定满幅（v0.10.0） |
+  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.10.0 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.0` 可定位。
+- **关键决策**：对角线计算收进渲染器作单一事实来源（不手抄 fov 24 / z 3.2 / 1.15 常量，滚轮调尺寸后按下自动重标定）；程度由相对增量（a0 + pull/600）改为绝对映射（每次拖动从拖动向量重新定义揭起，拖回按下点即抚平），满足「右下角→左上角 = 满幅 0.9」标定；方向沿用 v0.6.0 中心拖动分支的反向扇区语义并推广为唯一分支；触屏无揭起入口、倾斜时按未倾斜平面标定等取舍记录于变更文档。

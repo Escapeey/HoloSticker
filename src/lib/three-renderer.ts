@@ -837,6 +837,25 @@ export class HoloRenderer {
     return this.busy
   }
 
+  /**
+   * On-screen diagonal (CSS px) of the flat, untilted sticker at the
+   * current size/aspect. Calibrates the peel drag gesture: dragging one
+   * image diagonal = full peel. Uses the same sx/sy normalization as
+   * updateGeometry and the live mesh scale, so it tracks size changes.
+   */
+  getStickerDiagonalPx(): number {
+    const aspect = this.mapAspect
+    const sx = aspect >= 1 ? 1 : aspect
+    const sy = aspect >= 1 ? 1 / aspect : 1
+    // visible world height at the z=0 plane (vertical fov, camera at z)
+    const worldH =
+      2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z
+    const pxPerWorld = this.canvas.clientHeight / worldH
+    return (
+      Math.hypot(this.mesh.scale.x * sx, this.mesh.scale.y * sy) * pxPerWorld
+    )
+  }
+
   render(input: {
     settings: StickerSettings
     imgAspect: number

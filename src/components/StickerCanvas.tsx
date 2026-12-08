@@ -15,12 +15,8 @@ interface Props {
 // fixed px keeps the feel consistent regardless of canvas size
 const dragSensitivityPx = 160
 
-// pixels of inward drag per unit of peel amount (slider range 0–0.9);
-// 600 keeps the pull deliberate — full peel needs ~540px of inward drag
-const peelDragPx = 600
-
 // 45° screen-angle sectors (y down) starting at +x, for quantizing the
-// grab position / drag direction to the 8 pad directions;
+// drag direction to the 8 peel directions;
 // index + 4 (mod 8) is the opposite direction
 const peelDirs: PeelDirection[] = [
   "right",
@@ -50,7 +46,8 @@ export function StickerCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
   // middle-drag (mouse) / one-finger drag (touch & pen) rotates the sticker;
-  // left-drag (mouse) grabs a corner/edge and pulls inward to peel it
+  // left-drag (mouse) peels: the drag direction picks the side (the corner
+  // opposite the drag lifts), the drag distance sets the amount
   const tiltRef = useRef({ x: 0, y: 0 })
   const dragRef = useRef<{
     x: number
@@ -61,12 +58,9 @@ export function StickerCanvas({
   const peelRef = useRef<{
     x0: number
     y0: number
-    a0: number
-    dir: PeelDirection
-    // inward pull axis (unit vector, screen coords); null = pressed near
-    // the center, so the drag itself defines the axis and direction
-    ux: number | null
-    uy: number | null
+    // on-screen image diagonal (px) captured at press: dragging this far
+    // = full peel (0.9), so bottom-right → top-left peels everything
+    diag: number
     lastAmount: number
     lastDir: PeelDirection
   } | null>(null)
@@ -182,31 +176,14 @@ export function StickerCanvas({
           e.preventDefault()
           e.currentTarget.setPointerCapture(e.pointerId)
           if (peelDrag) {
-            const rect = e.currentTarget.getBoundingClientRect()
-            const dx = e.clientX - (rect.left + rect.width / 2)
-            const dy = e.clientY - (rect.top + rect.height / 2)
-            const r = Math.hypot(dx, dy)
-            const half = Math.max(1, Math.min(rect.width, rect.height) / 2)
-            let dir = settings.peelDirection
-            let ux: number | null = null
-            let uy: number | null = null
-            if (r / half > 0.15) {
-              // grabbing a corner/edge peels THAT side: press top-left,
-              // drag toward bottom-right → the top-left corner lifts
-              const idx =
-                ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
-              dir = peelDirs[idx]
-              ux = -dx / r
-              uy = -dy / r
-            }
+            // press position is irrelevant — only the drag vector matters
             peelRef.current = {
               x0: e.clientX,
               y0: e.clientY,
-              // start from the current peel so pressing never jumps
-              a0: settings.peelAmount,
-              dir,
-              ux,
-              uy,
+              diag: Math.max(
+                1,
+                rendererRef.current?.getStickerDiagonalPx() ?? 1,
+              ),
               lastAmount: settings.peelAmount,
               lastDir: settings.peelDirection,
             }
@@ -225,30 +202,22 @@ export function StickerCanvas({
           if (p) {
             const dx = e.clientX - p.x0
             const dy = e.clientY - p.y0
-            let ux = p.ux
-            let uy = p.uy
-            if (ux === null || uy === null) {
-              // pressed near the center: the drag defines the pull axis;
-              // drag toward bottom-right peels top-left, drag down peels top
-              const len = Math.hypot(dx, dy)
-              if (len < 4) return
-              ux = -dx / len
-              uy = -dy / len
-              const idx =
-                ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
-              p.dir = peelDirs[(idx + 4) % 8]
-            }
-            // pull along the inward axis peels more, pushing back flattens;
-            // range/step match the sidebar slider
-            const pull = dx * ux + dy * uy
+            const len = Math.hypot(dx, dy)
+            if (len < 4) return
+            // the corner opposite the drag lifts: drag toward bottom-right
+            // peels top-left, drag down peels top
+            const idx =
+              ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
+            const dir = peelDirs[(idx + 4) % 8]
+            // absolute mapping: drag distance / image diagonal × full peel,
+            // so one diagonal of drag (bottom-right → top-left) = 0.9;
+            // dragging back to the press point flattens again
             const amount =
-              Math.round(
-                Math.max(0, Math.min(0.9, p.a0 + pull / peelDragPx)) * 100,
-              ) / 100
-            if (amount !== p.lastAmount || p.dir !== p.lastDir) {
+              Math.round(Math.min(0.9, (len / p.diag) * 0.9) * 100) / 100
+            if (amount !== p.lastAmount || dir !== p.lastDir) {
               p.lastAmount = amount
-              p.lastDir = p.dir
-              onChange({ peelAmount: amount, peelDirection: p.dir })
+              p.lastDir = dir
+              onChange({ peelAmount: amount, peelDirection: dir })
             }
             return
           }
