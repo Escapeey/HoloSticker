@@ -73,6 +73,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `d8ff386` | 2026-12-08 10:46:51 +0800 | feat: 精简顶部工具栏导出菜单（v0.2.0） |
-  | `DOCS_HASH` | 2026-12-08 10:47 | docs: v0.2.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.2.0 = feat commit `d8ff386` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.2.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.2.0` 可定位。
+  | `92e82e9` | 2026-12-08 10:49:21 +0800 | docs: v0.2.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.2.0 = feat commit `d8ff386` + docs commit `92e82e9` + 本 hash 回填 commit；tag `v0.2.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.2.0` 可定位。
 - **关键决策**：导出菜单从 5 项（PNG/GIF/MP4/React/GLB）收敛到 2 项（PNG 图片、动画）。React 组件 / GLB 为小众导出，移除；GIF 与 MP4 打开同一对话框且框内已有格式下拉，合并为「动画」入口，功能无损。核心 PNG/GIF/视频导出链路、着色器、几何、设置逻辑均未触碰。被删文件与方法可从 git 历史恢复。
