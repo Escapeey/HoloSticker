@@ -160,6 +160,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `2d9f005` | 2026-12-08 14:24 | feat: 滚轮（中键滚动）调节贴纸尺寸（v0.5.0） |
-  | `DOCS_HASH` | DOCS_TIME | docs: v0.5.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.5.0 = feat commit `2d9f005` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.5.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.5.0` 可定位。
+  | `c9d4565` | 2026-12-08 14:24 | docs: v0.5.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.5.0 = feat commit `2d9f005` + docs commit `c9d4565` + 本 hash 回填 commit；tag `v0.5.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.5.0` 可定位。
 - **关键决策**：滚轮与滑杆共用同一 settings.size（经 App 的稳定 patch），双向同步零额外状态；原生非 passive 监听才能拦截页面滚动/浏览器缩放；取值 clamp [0.3,1] 且对齐滑杆步进 0.01；sizeRef 先写后提交，连续滚动不丢增量。ctrl+滚轮（触控板捏合）在画布上同样映射为贴纸缩放。
