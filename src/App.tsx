@@ -19,6 +19,7 @@ import { StickerCanvas } from "@/components/StickerCanvas"
 import { loadImageFile } from "@/lib/load-image"
 import type { HoloRenderer } from "@/lib/three-renderer"
 import { defaultSettings, type StickerSettings } from "@/lib/settings"
+import pkg from "../package.json"
 
 export default function App() {
   const [settings, setSettings] = useState<StickerSettings>(defaultSettings)
@@ -170,57 +171,74 @@ export default function App() {
   }, [])
 
   return (
-    <div className="flex h-dvh flex-col-reverse overflow-hidden bg-background text-foreground md:flex-row">
-      <Sidebar
-        settings={settings}
-        imageName={imageName}
-        onChange={patch}
-        onUpload={handleUpload}
-        onRemove={handleRemoveImage}
-        onReset={() => setSettings(defaultSettings)}
-      />
-      <main
-        className="relative flex h-[52dvh] min-w-0 shrink-0 flex-col md:h-auto md:flex-1"
-        onDragOver={(e) => {
-          e.preventDefault()
-          setDragging(true)
-        }}
-        onDragLeave={(e) => {
-          if (e.currentTarget.contains(e.relatedTarget as Node)) return
-          setDragging(false)
-        }}
-        onDrop={(e) => {
-          e.preventDefault()
-          setDragging(false)
-          const f = e.dataTransfer.files?.[0]
-          if (f) void handleUpload(f)
-        }}
-      >
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 bg-sidebar px-4">
-          <Button
-            variant="ghost"
-            size="icon"
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      {/* top bar, same chrome as PerlerBeads: brand nameplate left,
+          theme toggle + version badge right, 1px bottom border */}
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-2.5 shadow-neu-line">
+        <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
+          镭射贴纸生成器
+        </h1>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
             aria-label={dark ? "切换到浅色模式" : "切换到深色模式"}
             title="切换深色模式（D）"
             onClick={() => setDark((d) => !d)}
+            className="flex size-8 items-center justify-center rounded-md bg-background neu-surface text-muted-foreground shadow-neu-raised-sm transition-[color,box-shadow] hover:text-apricot active:shadow-neu-pressed-sm"
           >
-            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
-          </Button>
-          <div className="flex-1" />
-          <div className="flex items-center gap-2">
-            <Select
-            value={String(settings.exportSize)}
-            onValueChange={(v) => patch({ exportSize: Number(v) })}
-          >
-            <SelectTrigger aria-label="导出尺寸">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1024">1024 × 1024</SelectItem>
-              <SelectItem value="2048">2048 × 2048</SelectItem>
-              <SelectItem value="4096">4096 × 4096</SelectItem>
-            </SelectContent>
-          </Select>
+            {dark ? (
+              <Sun className="size-4" aria-hidden />
+            ) : (
+              <Moon className="size-4" aria-hidden />
+            )}
+          </button>
+          <span className="rounded-full bg-background neu-surface px-3 py-[3px] text-xs tabular-nums text-apricot shadow-neu-raised-sm">
+            v{pkg.version}
+          </span>
+        </div>
+      </header>
+      {/* layout, same chrome as PerlerBeads: 360px panel column + output,
+          18px gap / 18px 20px padding; single column below 900px */}
+      <main className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-5 py-[18px] min-[900px]:grid min-[900px]:grid-cols-[360px_minmax(0,1fr)] min-[900px]:grid-rows-[minmax(0,1fr)] min-[900px]:overflow-hidden">
+        <Sidebar
+          settings={settings}
+          imageName={imageName}
+          onChange={patch}
+          onUpload={handleUpload}
+          onRemove={handleRemoveImage}
+          onReset={() => setSettings(defaultSettings)}
+        />
+        <section className="flex min-h-0 flex-col gap-3">
+          {/* output head: live status pills left, export actions right */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="max-w-44 truncate rounded-full bg-background neu-surface px-3 py-1 text-xs text-muted-foreground shadow-neu-raised-sm"
+                title={imageName ?? undefined}
+              >
+                {imageName ?? "未选择图案"}
+              </span>
+              <span className="rounded-full bg-background neu-surface px-3 py-1 text-xs tabular-nums text-muted-foreground shadow-neu-raised-sm">
+                尺寸 {Math.round(settings.size * 100)}%
+              </span>
+              <span className="rounded-full bg-background neu-surface px-3 py-1 text-xs tabular-nums text-muted-foreground shadow-neu-raised-sm">
+                揭起 {Math.round(settings.peelAmount * 100)}%
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Select
+                value={String(settings.exportSize)}
+                onValueChange={(v) => patch({ exportSize: Number(v) })}
+              >
+                <SelectTrigger aria-label="导出尺寸">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1024">1024 × 1024</SelectItem>
+                  <SelectItem value="2048">2048 × 2048</SelectItem>
+                  <SelectItem value="4096">4096 × 4096</SelectItem>
+                </SelectContent>
+              </Select>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <Button disabled={!image || exporting}>
@@ -278,32 +296,56 @@ export default function App() {
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
+            </div>
           </div>
-        </header>
-        <div
-          aria-hidden
-          className={
-            "pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary/60 bg-background/70 transition-opacity duration-150 ease-out " +
-            (dragging ? "opacity-100" : "opacity-0")
-          }
-        >
-          <p className="text-sm font-medium text-muted-foreground">
-            松开以上传图案
-          </p>
-        </div>
-        <div className="min-h-0 flex-1">
-          <StickerCanvas
-            image={image}
-            imgAspect={imgAspect}
-            settings={settings}
-            onChange={patch}
-            onRendererReady={handleRendererReady}
-          />
-        </div>
-        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-background neu-surface px-2.5 py-1.5 text-xs text-muted-foreground shadow-neu-raised-sm">
-          左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
-        </span>
+          {/* canvas well: 1px border + rounded corners, pressed latex frame
+              painted by StickerCanvas above the canvas */}
+          <div
+            className="relative min-h-[420px] flex-1 overflow-hidden rounded-lg border border-border min-[900px]:min-h-[320px]"
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={(e) => {
+              if (e.currentTarget.contains(e.relatedTarget as Node)) return
+              setDragging(false)
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragging(false)
+              const f = e.dataTransfer.files?.[0]
+              if (f) void handleUpload(f)
+            }}
+          >
+            <StickerCanvas
+              image={image}
+              imgAspect={imgAspect}
+              settings={settings}
+              onChange={patch}
+              onRendererReady={handleRendererReady}
+            />
+            <div
+              aria-hidden
+              className={
+                "pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary/60 bg-background/70 transition-opacity duration-150 ease-out " +
+                (dragging ? "opacity-100" : "opacity-0")
+              }
+            >
+              <p className="text-sm font-medium text-muted-foreground">
+                松开以上传图案
+              </p>
+            </div>
+            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-background neu-surface px-3 py-1.5 text-xs text-muted-foreground shadow-neu-raised-sm">
+              左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
+            </span>
+          </div>
+        </section>
       </main>
+      {/* footer, same chrome as PerlerBeads: name + version left, docs hint right */}
+      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
+        <span>HoloSticker v{pkg.version}</span>
+        <span>变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md</span>
+      </footer>
       <GifExportDialog
         open={gifDialogOpen}
         onOpenChange={(o) => {

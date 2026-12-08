@@ -3,7 +3,6 @@ import { RotateCcw, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Select,
   SelectContent,
@@ -11,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import {
   type Finish,
@@ -167,232 +165,210 @@ export function Sidebar({
     }
   }
 
+  // panel-card column, same chrome as PerlerBeads .controls/.panel:
+  // raised soft cards with 16px gap, native slim scrollbar on desktop
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0">
-      {/* site name, top-left of the page; raised peach nameplate stands
-          out from the cream sidebar, same language as the primary button */}
-      <div className="flex h-14 shrink-0 items-center px-4">
-        <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
-          镭射贴纸生成器
-        </h1>
-      </div>
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-6 px-4 py-4">
-          {/* Finish presets */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              质感
-            </h2>
-            <div
-              role="radiogroup"
-              aria-label="质感预设"
-              className="grid grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+    <aside className="flex min-h-0 w-full flex-col gap-4 min-[900px]:overflow-y-auto min-[900px]:pr-0.5">
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ① 质感
+        </h2>
+        <div
+          role="radiogroup"
+          aria-label="质感预设"
+          className="grid grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+        >
+          {finishPresets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={settings.finish === p.id}
+              onClick={() => onChange(p.patch)}
+              className={cn(
+                "rounded-lg px-0.5 py-1.5 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out",
+                settings.finish === p.id
+                  ? "bg-background neu-surface text-apricot shadow-neu-raised-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              {finishPresets.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={settings.finish === p.id}
-                  onClick={() => onChange(p.patch)}
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ② 图案
+        </h2>
+        {/* one-click built-in artwork, same idea as PerlerBeads presets */}
+        <div
+          role="group"
+          aria-label="内置图案"
+          className="grid grid-cols-4 gap-1.5"
+        >
+          {imagePresets.map((p) => {
+            const active = imageName === p.file
+            return (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={active}
+                title={`载入 ${p.name}`}
+                onClick={() => void loadPreset(p)}
+                className={cn(
+                  "flex flex-col items-center gap-1 rounded-xl p-1.5 transition-[color,background-color,box-shadow]",
+                  active
+                    ? "bg-muted/60 shadow-neu-pressed-sm"
+                    : "bg-background neu-surface shadow-neu-raised-sm",
+                )}
+              >
+                <img
+                  src={presetUrl(p.file)}
+                  alt={p.name}
+                  loading="lazy"
+                  className="aspect-square w-full rounded-lg object-cover"
+                />
+                <span
                   className={cn(
-                    "rounded-lg px-0.5 py-1.5 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out",
-                    settings.finish === p.id
-                      ? "bg-background neu-surface text-apricot shadow-neu-raised-sm"
-                      : "text-muted-foreground hover:text-foreground",
+                    "text-[10px] leading-none",
+                    active
+                      ? "font-medium text-apricot"
+                      : "text-muted-foreground",
                   )}
                 >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Artwork */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              图案
-            </h2>
-            {/* one-click built-in artwork, same idea as PerlerBeads presets */}
-            <div
-              role="group"
-              aria-label="内置图案"
-              className="grid grid-cols-4 gap-1.5"
-            >
-              {imagePresets.map((p) => {
-                const active = imageName === p.file
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={active}
-                    title={`载入 ${p.name}`}
-                    onClick={() => void loadPreset(p)}
-                    className={cn(
-                      "flex flex-col items-center gap-1 rounded-xl p-1.5 transition-[color,background-color,box-shadow]",
-                      active
-                        ? "bg-muted/60 shadow-neu-pressed-sm"
-                        : "bg-background neu-surface shadow-neu-raised-sm",
-                    )}
-                  >
-                    <img
-                      src={presetUrl(p.file)}
-                      alt={p.name}
-                      loading="lazy"
-                      className="aspect-square w-full rounded-lg object-cover"
-                    />
-                    <span
-                      className={cn(
-                        "text-[10px] leading-none",
-                        active
-                          ? "font-medium text-apricot"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {p.name}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) onUpload(f)
-                e.target.value = ""
-              }}
-            />
-            <Dropzone
-              imageName={imageName}
-              onUpload={onUpload}
-              onOpen={() => fileRef.current?.click()}
-            />
-            {imageName && (
-              <div className="flex items-center gap-1.5 rounded-lg bg-muted/60 py-0.5 pl-2.5 pr-0.5 shadow-neu-pressed-sm">
-                <span
-                  className="min-w-0 flex-1 truncate text-xs text-foreground"
-                  title={imageName}
-                >
-                  {imageName}
+                  {p.name}
                 </span>
-                <button
-                  type="button"
-                  aria-label="移除图案"
-                  onClick={onRemove}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,box-shadow] hover:text-foreground hover:shadow-neu-raised-sm"
-                >
-                  <X className="size-3.5" aria-hidden />
-                </button>
-              </div>
-            )}
-            <SliderRow
-              label="贴纸尺寸"
-              value={settings.size}
-              min={0.3}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ size: v })}
-            />
-            <SliderRow
-              label="模切边"
-              value={settings.border}
-              min={0}
-              max={0.08}
-              step={0.001}
-              format={(v) => v.toFixed(3)}
-              onChange={(v) => onChange({ border: v })}
-            />
-          </section>
-
-          <Separator />
-
-          {/* Holographic foil */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              全息箔
-            </h2>
-            <div className="space-y-2">
-              <Label className="text-xs">纹样</Label>
-              <Select
-                value={settings.pattern}
-                onValueChange={(v) => onChange({ pattern: v as HoloPattern })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="linear">线性条带</SelectItem>
-                  <SelectItem value="radial">放射爆发</SelectItem>
-                  <SelectItem value="patches">箔面碎块</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <SliderRow
-              label="强度"
-              value={settings.holoIntensity}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ holoIntensity: v })}
-            />
-          </section>
-
-          <Separator />
-
-          {/* Scene & export */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              场景
-            </h2>
-            <div className="space-y-2">
-              <Label className="text-xs">背景</Label>
-              <Select
-                value={settings.background}
-                onValueChange={(v) =>
-                  onChange({
-                    background: v as StickerSettings["background"],
-                  })
-                }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="transparent">透明</SelectItem>
-                  <SelectItem value="white">白色</SelectItem>
-                  <SelectItem value="black">黑色</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Settings */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              设置
-            </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full text-muted-foreground"
-              onClick={onReset}
-            >
-              <RotateCcw aria-hidden />
-              重置
-            </Button>
-          </section>
+              </button>
+            )
+          })}
         </div>
-      </ScrollArea>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) onUpload(f)
+            e.target.value = ""
+          }}
+        />
+        <Dropzone
+          imageName={imageName}
+          onUpload={onUpload}
+          onOpen={() => fileRef.current?.click()}
+        />
+        {imageName && (
+          <div className="flex items-center gap-1.5 rounded-lg bg-muted/60 py-0.5 pl-2.5 pr-0.5 shadow-neu-pressed-sm">
+            <span
+              className="min-w-0 flex-1 truncate text-xs text-foreground"
+              title={imageName}
+            >
+              {imageName}
+            </span>
+            <button
+              type="button"
+              aria-label="移除图案"
+              onClick={onRemove}
+              className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,box-shadow] hover:text-foreground hover:shadow-neu-raised-sm"
+            >
+              <X className="size-3.5" aria-hidden />
+            </button>
+          </div>
+        )}
+        <SliderRow
+          label="贴纸尺寸"
+          value={settings.size}
+          min={0.3}
+          max={1}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(v) => onChange({ size: v })}
+        />
+        <SliderRow
+          label="模切边"
+          value={settings.border}
+          min={0}
+          max={0.08}
+          step={0.001}
+          format={(v) => v.toFixed(3)}
+          onChange={(v) => onChange({ border: v })}
+        />
+      </section>
+
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ③ 全息箔
+        </h2>
+        <div className="space-y-2">
+          <Label className="text-xs">纹样</Label>
+          <Select
+            value={settings.pattern}
+            onValueChange={(v) => onChange({ pattern: v as HoloPattern })}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="linear">线性条带</SelectItem>
+              <SelectItem value="radial">放射爆发</SelectItem>
+              <SelectItem value="patches">箔面碎块</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <SliderRow
+          label="强度"
+          value={settings.holoIntensity}
+          min={0}
+          max={1}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(v) => onChange({ holoIntensity: v })}
+        />
+      </section>
+
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ④ 场景
+        </h2>
+        <div className="space-y-2">
+          <Label className="text-xs">背景</Label>
+          <Select
+            value={settings.background}
+            onValueChange={(v) =>
+              onChange({
+                background: v as StickerSettings["background"],
+              })
+            }
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="transparent">透明</SelectItem>
+              <SelectItem value="white">白色</SelectItem>
+              <SelectItem value="black">黑色</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ⑤ 设置
+        </h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full text-muted-foreground"
+          onClick={onReset}
+        >
+          <RotateCcw aria-hidden />
+          重置
+        </Button>
+      </section>
     </aside>
   )
 }

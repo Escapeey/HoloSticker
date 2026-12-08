@@ -267,3 +267,20 @@
   | `b35b582` | 2026-12-08 15:24 | docs: v0.8.0 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.8.0 = feat commit `00f3954` + docs commit `b35b582` + 本 hash 回填 commit；tag `v0.8.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.8.0` 可定位。
 - **关键决策**：v0.6.0 画布左键拖动已完整覆盖揭起控制，方向盘/滑杆为冗余入口，整段删除而非隐藏；`defaultPeelAmount`（v0.4.1 为方向盘引入）随之成为死代码一并删除，`PeelDirection`/`peelAngles` 保留供拖动手势使用；抚平入口只剩拖回按住点或「重置」，触屏失去揭起入口的风险按用户要求接受并记录于变更文档。
+
+---
+
+## v0.9.0 — 页面格式对齐 PerlerBeads（同系列外观）
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 15:26–15:33 用户要求页面格式与 PerlerBeads 一致（边框宽度、深色切换按钮位置等，同系列观感）：App 骨架重排为顶栏（左名牌 / 右 32px 拟物主题切换 + 版本徽章）/ main（360px 面板卡片侧栏 + 输出区，gap 18px、padding 18/20px，≥900px 网格、以下单列整页滚动）/ 页脚；输出区头部新增状态胶囊（图案 / 尺寸 / 揭起）+ 迁入导出操作；画布 well 1px 边框圆角，拖放区移入 well；Sidebar 五分区改凸起面板卡片并加 ①–⑤ 编号，移除 ScrollArea/Separator 与名牌；版本号经 `import pkg from "../package.json"`（tsconfig 开 resolveJsonModule）驱动徽章与页脚；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.9.0、README 同步、撰写变更文档 v0-9-0.md；
+  - 2026-12-08 FEAT_TIME feat 提交（含变更文档 v0-9-0.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-9-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | feat: 页面格式对齐 PerlerBeads——顶栏/面板卡片/页脚（v0.9.0） |
+  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.9.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.9.0 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.9.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.9.0` 可定位。
+- **关键决策**：配色 token 两边本就一致（PerlerBeads 移植自本工程），本次只动布局 chrome、渲染链路零改动；断点用 `min-[900px]:` 精确对齐 PerlerBeads 而非 Tailwind md；凹陷画布阴影仍由 StickerCanvas 内覆盖层绘制（外层 box-shadow 会被 canvas 遮住）；版本号从 package.json 导入避免徽章/页脚手抄漂移；移动端改为 PerlerBeads 同款侧栏在上整页滚动（语义变化记录于变更文档）。
