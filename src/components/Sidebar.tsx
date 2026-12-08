@@ -228,7 +228,7 @@ export function Sidebar({
                   src={presetUrl(p.file)}
                   alt={p.name}
                   loading="lazy"
-                  className="aspect-square w-full rounded-lg object-cover"
+                  className="aspect-square w-full rounded-lg object-cover object-top"
                 />
                 <span
                   className={cn(

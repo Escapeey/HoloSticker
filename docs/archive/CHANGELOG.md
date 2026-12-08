@@ -371,3 +371,20 @@
   | `7da0979` | 2026-12-08 16:28 | docs: v0.10.4 开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.10.4 = fix commit `7eeaa75` + docs commit `7da0979` + hash 回填 commit `bff3064` + 推送结果回填 commit（本条所在 commit）；tag `v0.10.4` 打在版本最后一个 commit（推送结果回填 commit，初打在 `bff3064` 后移动并强制同步远端）上，`git show v0.10.4` 可定位。
 - **关键决策**：「上库」是操作指令（推送到远端）而非界面文案——删除 v0.10.3 误加的外链，右下角仅保留署名；更正 v0.10.3 条目「已推送 main 与全部 tag」为提前记录：origin 于本版本 16:22 才添加，推送因 github.com 不可达（连接重置/超时，本机无代理）失败，16:37 用户开启 VPN 并确认仓库已创建后补推成功（main + 全部 21 个 tag），结果已回填本条目；UI 文案修正走 patch（沿用 v0.4.1 先例）。
+
+---
+
+## v0.10.5 — 内置图案缩略图顶部对齐裁切（超出方框显示上半部分）
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 17:00–17:03 用户要求预装图案预览图超出方框时显示上半部分而非下半部分：Sidebar.tsx 缩略图 `<img>` 追加 `object-top`（`object-cover` 默认 center 裁切改为顶部对齐）；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.5、README 同步、撰写变更文档 v0-10-5.md；
+  - 2026-12-08 FEAT_TIME fix 提交（含变更文档 v0-10-5.md）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.10.5 至 origin。
+- **回溯点文档**：`docs/archive/version/v0-10-5.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | fix: 内置图案缩略图顶部对齐裁切，超出方框显示上半部分（v0.10.5） |
+  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.5 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.10.5 = fix commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.5` 可定位。
+- **关键决策**：`object-cover` 默认 `object-position: center` 使竖幅素材上下均裁、露出下半部分——单工具类 `object-top` 改顶部对齐即满足「超出方框显示上半部分」，横幅图左右裁切不受影响；不改素材、不加新样式体系；UI 显示修正走 patch（沿用 v0.6.2 先例）。
