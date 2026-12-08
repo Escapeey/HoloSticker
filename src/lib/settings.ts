@@ -66,9 +66,6 @@ export interface StickerSettings {
   exportSize: number
 }
 
-/** Peel amount applied when a direction is picked from the flat state. */
-export const defaultPeelAmount = 0.31
-
 export const defaultSettings: StickerSettings = {
   finish: "holo",
   size: 0.74,
@@ -86,7 +83,7 @@ export const defaultSettings: StickerSettings = {
   grain: 0,
   pattern: "linear",
   peelDirection: "top-right",
-  // start flat; the pad center button restores this state
+  // start flat; dragging back to the press point on the canvas flattens again
   peelAmount: 0,
   curl: 0.09,
   shadow: 0,

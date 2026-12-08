@@ -14,10 +14,8 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import {
-  defaultPeelAmount,
   type Finish,
   type HoloPattern,
-  type PeelDirection,
   type StickerSettings,
 } from "@/lib/settings"
 
@@ -93,23 +91,6 @@ function SliderRow({
     </div>
   )
 }
-
-// 3×3 spatial pad, row-major; null is the inert center
-const directionPad: ({
-  value: PeelDirection
-  arrow: string
-  label: string
-} | null)[] = [
-  { value: "top-left", arrow: "↖", label: "左上" },
-  { value: "top", arrow: "↑", label: "上" },
-  { value: "top-right", arrow: "↗", label: "右上" },
-  { value: "left", arrow: "←", label: "左" },
-  null,
-  { value: "right", arrow: "→", label: "右" },
-  { value: "bottom-left", arrow: "↙", label: "左下" },
-  { value: "bottom", arrow: "↓", label: "下" },
-  { value: "bottom-right", arrow: "↘", label: "右下" },
-]
 
 function Dropzone({
   imageName,
@@ -361,85 +342,6 @@ export function Sidebar({
               step={0.01}
               format={(v) => `${Math.round(v * 100)}%`}
               onChange={(v) => onChange({ holoIntensity: v })}
-            />
-          </section>
-
-          <Separator />
-
-          {/* Peel */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              揭起
-            </h2>
-            <div className="space-y-2">
-              <Label className="text-xs">方向</Label>
-              <div
-                role="radiogroup"
-                aria-label="揭起方向"
-                className="mx-auto grid w-fit grid-cols-3 gap-1"
-              >
-                {directionPad.map((d, i) =>
-                  d ? (
-                    <button
-                      key={d.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={
-                        settings.peelAmount > 0 &&
-                        settings.peelDirection === d.value
-                      }
-                      aria-label={d.label}
-                      onClick={() =>
-                        onChange({
-                          peelDirection: d.value,
-                          // from flat, a direction pick implies peeling;
-                          // the slider only fine-tunes an existing peel
-                          peelAmount:
-                            settings.peelAmount > 0
-                              ? settings.peelAmount
-                              : defaultPeelAmount,
-                        })
-                      }
-                      className={cn(
-                        "flex size-9 items-center justify-center rounded-xl text-sm transition-[color,background-color,box-shadow]",
-                        settings.peelAmount > 0 &&
-                          settings.peelDirection === d.value
-                          ? "bg-muted/60 text-apricot shadow-neu-pressed-sm"
-                          : "bg-background neu-surface text-muted-foreground shadow-neu-raised-sm hover:text-foreground",
-                      )}
-                    >
-                      {d.arrow}
-                    </button>
-                  ) : (
-                    <button
-                      key={`c${i}`}
-                      type="button"
-                      role="radio"
-                      aria-checked={settings.peelAmount === 0}
-                      aria-label="无揭起"
-                      title="无揭起"
-                      onClick={() => onChange({ peelAmount: 0 })}
-                      className={cn(
-                        "flex size-9 items-center justify-center rounded-xl text-sm transition-[color,background-color,box-shadow]",
-                        settings.peelAmount === 0
-                          ? "bg-muted/60 text-apricot shadow-neu-pressed-sm"
-                          : "bg-background neu-surface text-muted-foreground shadow-neu-raised-sm hover:text-foreground",
-                      )}
-                    >
-                      ○
-                    </button>
-                  ),
-                )}
-              </div>
-            </div>
-            <SliderRow
-              label="揭起程度"
-              value={settings.peelAmount}
-              min={0}
-              max={0.9}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ peelAmount: v })}
             />
           </section>
 
