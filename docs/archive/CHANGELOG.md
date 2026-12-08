@@ -19,6 +19,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `fe3bd49` | 2026-12-08 09:25:40 +0800 | chore: import holosticker v1.6.1 (MIT, jal-co/holosticker@34688eb) as baseline |
-  | （本条目所在 docs commit，hash 见下方 tag 说明） | 2026-12-08 09:26 | docs: v0.0.1 变更文档与开发者日志（回填基线 commit 信息） |
-- **版本 commit 位置总结**：v0.0.1 = 基线 commit `fe3bd49` + 本 docs commit；tag `v0.0.1` 打在版本最后一个 commit（docs commit）上，`git show v0.0.1` 可定位。
+  | `9d5a4dc` | 2026-12-08 09:26 | docs: v0.0.1 变更文档与开发者日志（回填基线 commit 信息） |
+- **版本 commit 位置总结**：v0.0.1 = 基线 commit `fe3bd49` + docs commit `9d5a4dc` + 本 hash 回填 commit；tag `v0.0.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.0.1` 可定位。
 - **上游基线**：jal-co/holosticker v1.6.1 @ `34688eb`（MIT，LICENSE 保留）。
