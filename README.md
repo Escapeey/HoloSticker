@@ -4,7 +4,7 @@
 
 - **基线来源**：[jal-co/holosticker](https://github.com/jal-co/holosticker)（MIT 许可证，上游 v1.6.1，commit `34688eb`）。`LICENSE` 与版权声明按 MIT 要求保留。
 - **开发规范**：遵循「版本号 + git commit + 开发者日志 + 变更文档」可回溯开发规范，规则见 [CLAUDE.md](CLAUDE.md)，开发者日志见 [docs/archive/CHANGELOG.md](docs/archive/CHANGELOG.md)，各版本变更文档见 `docs/archive/version/`。
-- **当前工程版本**：v0.4.0（记录于 `package.json` 与 git tag）。界面已中文化，原作者相关元素（X 关注、Share on X、GitHub 链接、署名等）已移除；上游 changelog 对话框随之删除，根 `CHANGELOG.md` 仅作上游历史存档。v0.1.1 移除侧边栏左上角品牌图标 HoloLogo；v0.2.0 精简顶部工具栏导出菜单（移除 React 组件 / GLB 导出，GIF 与 MP4 合并为「动画」入口）；v0.3.0 精简左侧设置面板（保留质感预设、尺寸/模切边、纹样/强度、揭起方向/程度、背景与重置，移除其余微调滑杆、图层区块与设置保存/导入）；v0.4.0 全站新拟物（Neumorphism）重设计——淡米黄乳胶质感、凸起/按压双阴影语言、杏色点缀，画布改为中键拖动旋转（触屏单指拖动），移除锁定旋转，揭起方向盘中心新增「无揭起」归零键且默认不揭起；v0.4.1 修复平贴状态下点方向键无反应——方向键在平贴时自动赋予默认揭起程度（0.31），滑杆仅用于后续微调。
+- **当前工程版本**：v0.4.2（记录于 `package.json` 与 git tag）。界面已中文化，原作者相关元素（X 关注、Share on X、GitHub 链接、署名等）已移除；上游 changelog 对话框随之删除，根 `CHANGELOG.md` 仅作上游历史存档。v0.1.1 移除侧边栏左上角品牌图标 HoloLogo；v0.2.0 精简顶部工具栏导出菜单（移除 React 组件 / GLB 导出，GIF 与 MP4 合并为「动画」入口）；v0.3.0 精简左侧设置面板（保留质感预设、尺寸/模切边、纹样/强度、揭起方向/程度、背景与重置，移除其余微调滑杆、图层区块与设置保存/导入）；v0.4.0 全站新拟物（Neumorphism）重设计——淡米黄乳胶质感、凸起/按压双阴影语言、杏色点缀，画布改为中键拖动旋转（触屏单指拖动），移除锁定旋转，揭起方向盘中心新增「无揭起」归零键且默认不揭起；v0.4.1 修复平贴状态下点方向键无反应——方向键在平贴时自动赋予默认揭起程度（0.31），滑杆仅用于后续微调；v0.4.2 提高中键拖动旋转灵敏度——改为固定像素灵敏度（160px 拖满单侧倾斜），不再随画布尺寸变化。
 - **逆向分析报告**：[docs/reverse-engineering.md](docs/reverse-engineering.md)。
 - **本地运行**：`npm install` → `npm run dev`（详见下方上游 README 原文）。
 

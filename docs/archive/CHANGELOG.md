@@ -129,3 +129,20 @@
   | `2e7a4bb` | 2026-12-08 12:43 | docs: v0.4.1 开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.4.1 = fix commit `1378f0f` + docs commit `2e7a4bb` + 本 hash 回填 commit；tag `v0.4.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.1` 可定位。
 - **关键决策**：仅平贴（peelAmount === 0）时补默认 0.31，已揭起时换方向不覆盖滑杆微调值——满足「纯按钮控制揭起、滑杆只做后续调整」。默认值提为 settings.ts 导出常量 defaultPeelAmount，与历史默认手感一致。中心○归零键与 radio 选中语义不变。
+
+---
+
+## v0.4.2 — 提高中键拖动旋转灵敏度
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 14:15–14:18 定位比例归一化（×2）导致大画布下拖动迟钝；StickerCanvas 改固定像素灵敏度 dragSensitivityPx = 160，删除 getBoundingClientRect 归一化；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.4.2、README 同步（并修正头部版本号停在 v0.4.0 的遗漏）、撰写变更文档 v0-4-2.md；
+  - FIX_TIME fix 提交（含变更文档 v0-4-2.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-4-2.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FIX_HASH` | FIX_TIME | fix: 提高中键拖动旋转灵敏度（v0.4.2） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.4.2 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.4.2 = fix commit `FIX_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.4.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.2` 可定位。
+- **关键决策**：弃用「画布比例 ×2」归一化（画布越大越迟钝），改固定像素灵敏度——160px 拖满单侧倾斜（约 24°），全扫约 320px，手感与窗口尺寸无关；渲染器 tilt 幅度与 lerp 平滑不动，一次只调一个手感变量。后续微调只需改 dragSensitivityPx 常量。

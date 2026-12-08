@@ -10,6 +10,10 @@ interface Props {
   onRendererReady: (r: HoloRenderer) => void
 }
 
+// pixels of drag per unit of tilt (full tilt range is [-1, 1]);
+// fixed px keeps the feel consistent regardless of canvas size
+const dragSensitivityPx = 160
+
 const bgClass: Record<StickerSettings["background"], string> = {
   transparent:
     "bg-[length:24px_24px] bg-[image:repeating-conic-gradient(oklch(0.93_0.015_92)_0%_25%,oklch(0.97_0.01_92)_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.25_0.015_80)_0%_25%,oklch(0.3_0.015_80)_0%_50%)]",
@@ -119,10 +123,9 @@ export function StickerCanvas({
         onPointerMove={(e) => {
           const d = dragRef.current
           if (!d) return
-          const rect = e.currentTarget.getBoundingClientRect()
           applyTilt(
-            d.tx + ((e.clientX - d.x) / rect.width) * 2,
-            d.ty - ((e.clientY - d.y) / rect.height) * 2,
+            d.tx + (e.clientX - d.x) / dragSensitivityPx,
+            d.ty - (e.clientY - d.y) / dragSensitivityPx,
           )
         }}
         onPointerUp={endDrag}
