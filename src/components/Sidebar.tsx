@@ -28,10 +28,10 @@ const finishPresets: {
   patch: Partial<StickerSettings>
 }[] = [
   { id: "holo", label: "全息", patch: { finish: "holo", holoIntensity: 0.85, grain: 0.35 } },
-  { id: "gloss", label: "亮面", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
-  { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
   { id: "chrome", label: "铬面", patch: { finish: "chrome", holoIntensity: 0.2, grain: 0 } },
   { id: "glitter", label: "闪粉", patch: { finish: "glitter", holoIntensity: 1, grain: 1 } },
+  { id: "gloss", label: "亮面", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
+  { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
 ]
 
 interface Props {
