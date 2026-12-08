@@ -121,10 +121,10 @@ function Dropzone({
         if (f) onUpload(f)
       }}
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-5 text-center transition-[color,background-color,border-color]",
+        "flex w-full flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/30 px-3 py-5 text-center shadow-neu-pressed transition-[color,background-color]",
         over
-          ? "border-ring bg-accent text-foreground"
-          : "border-input text-muted-foreground hover:border-ring/60 hover:bg-accent/50 hover:text-foreground",
+          ? "bg-primary/15 text-foreground"
+          : "text-muted-foreground hover:text-foreground",
       )}
     >
       <svg
@@ -157,7 +157,7 @@ export function Sidebar({
   const fileRef = useRef<HTMLInputElement>(null)
 
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col border-t bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0 md:border-t-0 md:border-r">
+    <aside className="flex min-h-0 w-full flex-1 flex-col bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0">
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 px-4 py-4">
           {/* Finish presets */}
@@ -168,7 +168,7 @@ export function Sidebar({
             <div
               role="radiogroup"
               aria-label="质感预设"
-              className="grid grid-cols-5 gap-0.5 rounded-lg border bg-muted/50 p-0.5"
+              className="grid grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
             >
               {finishPresets.map((p) => (
                 <button
@@ -178,9 +178,9 @@ export function Sidebar({
                   aria-checked={settings.finish === p.id}
                   onClick={() => onChange(p.patch)}
                   className={cn(
-                    "rounded-md px-0.5 py-1.5 text-[11px] font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97]",
+                    "rounded-lg px-0.5 py-1.5 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out",
                     settings.finish === p.id
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-background neu-surface text-apricot shadow-neu-raised-sm"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -214,7 +214,7 @@ export function Sidebar({
               onOpen={() => fileRef.current?.click()}
             />
             {imageName && (
-              <div className="flex items-center gap-1.5 rounded-lg bg-accent/60 py-0.5 pl-2.5 pr-0.5">
+              <div className="flex items-center gap-1.5 rounded-lg bg-muted/60 py-0.5 pl-2.5 pr-0.5 shadow-neu-pressed-sm">
                 <span
                   className="min-w-0 flex-1 truncate text-xs text-foreground"
                   title={imageName}
@@ -225,7 +225,7 @@ export function Sidebar({
                   type="button"
                   aria-label="移除图案"
                   onClick={onRemove}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,box-shadow] hover:text-foreground hover:shadow-neu-raised-sm"
                 >
                   <X className="size-3.5" aria-hidden />
                 </button>
@@ -305,26 +305,40 @@ export function Sidebar({
                       key={d.value}
                       type="button"
                       role="radio"
-                      aria-checked={settings.peelDirection === d.value}
+                      aria-checked={
+                        settings.peelAmount > 0 &&
+                        settings.peelDirection === d.value
+                      }
                       aria-label={d.label}
                       onClick={() => onChange({ peelDirection: d.value })}
                       className={cn(
-                        "flex size-9 items-center justify-center rounded-lg border text-sm transition-[color,background-color,border-color]",
-                        settings.peelDirection === d.value
-                          ? "border-transparent bg-primary text-primary-foreground"
-                          : "border-input text-muted-foreground hover:bg-accent hover:text-foreground",
+                        "flex size-9 items-center justify-center rounded-xl text-sm transition-[color,background-color,box-shadow]",
+                        settings.peelAmount > 0 &&
+                          settings.peelDirection === d.value
+                          ? "bg-muted/60 text-apricot shadow-neu-pressed-sm"
+                          : "bg-background neu-surface text-muted-foreground shadow-neu-raised-sm hover:text-foreground",
                       )}
                     >
                       {d.arrow}
                     </button>
                   ) : (
-                    <span
+                    <button
                       key={`c${i}`}
-                      className="flex size-9 items-center justify-center text-muted-foreground/40"
-                      aria-hidden
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.peelAmount === 0}
+                      aria-label="无揭起"
+                      title="无揭起"
+                      onClick={() => onChange({ peelAmount: 0 })}
+                      className={cn(
+                        "flex size-9 items-center justify-center rounded-xl text-sm transition-[color,background-color,box-shadow]",
+                        settings.peelAmount === 0
+                          ? "bg-muted/60 text-apricot shadow-neu-pressed-sm"
+                          : "bg-background neu-surface text-muted-foreground shadow-neu-raised-sm hover:text-foreground",
+                      )}
                     >
-                      ·
-                    </span>
+                      ○
+                    </button>
                   ),
                 )}
               </div>

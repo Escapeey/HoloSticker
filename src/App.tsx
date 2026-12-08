@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { ChevronDown, Moon, Sun } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
 import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
 import {
   Select,
   SelectContent,
@@ -30,7 +29,6 @@ export default function App() {
   const [gifProgress, setGifProgress] = useState<number | null>(null)
   const [gifDialogOpen, setGifDialogOpen] = useState(false)
   const [gifResult, setGifResult] = useState<AnimResult | null>(null)
-  const [tiltLocked, setTiltLocked] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [dark, setDark] = useState(
     () =>
@@ -45,7 +43,7 @@ export default function App() {
     localStorage.setItem("holosticker-theme", dark ? "dark" : "light")
   }, [dark])
 
-  // "D" toggles dark mode, "L" locks canvas rotation
+  // "D" toggles dark mode
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
@@ -62,10 +60,6 @@ export default function App() {
       if (key === "d") {
         e.preventDefault()
         setDark((d) => !d)
-      }
-      if (key === "l") {
-        e.preventDefault()
-        setTiltLocked((l) => !l)
       }
     }
     window.addEventListener("keydown", onKey)
@@ -94,11 +88,7 @@ export default function App() {
     if (!renderer) return
     setExporting(true)
     try {
-      const blob = await renderer.exportPNG({
-        settings,
-        imgAspect,
-        keepTilt: tiltLocked,
-      })
+      const blob = await renderer.exportPNG({ settings, imgAspect })
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
@@ -108,7 +98,7 @@ export default function App() {
     } finally {
       setExporting(false)
     }
-  }, [settings, imgAspect, imageName, tiltLocked])
+  }, [settings, imgAspect, imageName])
 
   const handleRemoveImage = useCallback(() => {
     setImage(null)
@@ -206,7 +196,7 @@ export default function App() {
           if (f) void handleUpload(f)
         }}
       >
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-sidebar px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 bg-sidebar px-4">
           <Button
             variant="ghost"
             size="icon"
@@ -255,7 +245,7 @@ export default function App() {
                 <DropdownMenu.Content
                   align="end"
                   sideOffset={6}
-                  className="z-50 min-w-44 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+                  className="z-50 min-w-44 rounded-xl bg-popover p-1 text-popover-foreground shadow-neu-raised"
                 >
                   <DropdownMenu.Item
                     onSelect={() => void handleExport()}
@@ -293,7 +283,7 @@ export default function App() {
         <div
           aria-hidden
           className={
-            "pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-ring/60 bg-background/60 transition-opacity duration-150 ease-out " +
+            "pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary/60 bg-background/70 transition-opacity duration-150 ease-out " +
             (dragging ? "opacity-100" : "opacity-0")
           }
         >
@@ -306,18 +296,12 @@ export default function App() {
             image={image}
             imgAspect={imgAspect}
             settings={settings}
-            tiltLocked={tiltLocked}
             onRendererReady={handleRendererReady}
           />
         </div>
-        <button
-          type="button"
-          onClick={() => setTiltLocked((l) => !l)}
-          className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
-        >
-          <Kbd>L</Kbd>
-          {tiltLocked ? "已锁定旋转" : "锁定旋转"}
-        </button>
+        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-background neu-surface px-2.5 py-1.5 text-xs text-muted-foreground shadow-neu-raised-sm">
+          中键拖动旋转
+        </span>
       </main>
       <GifExportDialog
         open={gifDialogOpen}

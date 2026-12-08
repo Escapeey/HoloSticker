@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { HoloRenderer } from "@/lib/three-renderer"
 import type { StickerSettings } from "@/lib/settings"
 import { cn } from "@/lib/utils"
@@ -7,14 +7,12 @@ interface Props {
   image: ImageBitmap | null
   imgAspect: number
   settings: StickerSettings
-  /** When true, pointer movement no longer tilts the sticker. */
-  tiltLocked?: boolean
   onRendererReady: (r: HoloRenderer) => void
 }
 
 const bgClass: Record<StickerSettings["background"], string> = {
   transparent:
-    "bg-[length:24px_24px] bg-[image:repeating-conic-gradient(oklch(0.94_0_0)_0%_25%,white_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.24_0_0)_0%_25%,oklch(0.2_0_0)_0%_50%)]",
+    "bg-[length:24px_24px] bg-[image:repeating-conic-gradient(oklch(0.93_0.015_92)_0%_25%,oklch(0.97_0.01_92)_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.25_0.015_80)_0%_25%,oklch(0.3_0.015_80)_0%_50%)]",
   white: "bg-white",
   black: "bg-black",
 }
@@ -23,11 +21,35 @@ export function StickerCanvas({
   image,
   imgAspect,
   settings,
-  tiltLocked = false,
   onRendererReady,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
+  // middle-drag (mouse) / one-finger drag (touch & pen) rotates the sticker
+  const tiltRef = useRef({ x: 0, y: 0 })
+  const dragRef = useRef<{
+    x: number
+    y: number
+    tx: number
+    ty: number
+  } | null>(null)
+  const [dragging, setDragging] = useState(false)
+
+  const applyTilt = (x: number, y: number) => {
+    const cx = Math.max(-1, Math.min(1, x))
+    const cy = Math.max(-1, Math.min(1, y))
+    tiltRef.current = { x: cx, y: cy }
+    rendererRef.current?.setTilt(cx, cy)
+  }
+
+  const endDrag = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current) return
+    dragRef.current = null
+    setDragging(false)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+  }
 
   // init renderer once
   useEffect(() => {
@@ -78,15 +100,38 @@ export function StickerCanvas({
     >
       <canvas
         ref={canvasRef}
-        className="size-full touch-none"
+        className={cn("size-full touch-none", dragging && "cursor-grabbing")}
+        onPointerDown={(e) => {
+          const middle = e.button === 1
+          const touchDrag = e.button === 0 && e.pointerType !== "mouse"
+          if (!middle && !touchDrag) return
+          // cancel the middle-click autoscroll / text selection defaults
+          e.preventDefault()
+          e.currentTarget.setPointerCapture(e.pointerId)
+          dragRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            tx: tiltRef.current.x,
+            ty: tiltRef.current.y,
+          }
+          setDragging(true)
+        }}
         onPointerMove={(e) => {
-          if (tiltLocked) return
+          const d = dragRef.current
+          if (!d) return
           const rect = e.currentTarget.getBoundingClientRect()
-          rendererRef.current?.setTilt(
-            ((e.clientX - rect.left) / rect.width) * 2 - 1,
-            1 - ((e.clientY - rect.top) / rect.height) * 2,
+          applyTilt(
+            d.tx + ((e.clientX - d.x) / rect.width) * 2,
+            d.ty - ((e.clientY - d.y) / rect.height) * 2,
           )
         }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      />
+      {/* recessed latex frame: inset shadow must paint above the canvas */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 shadow-neu-pressed"
       />
       {!image && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-muted-foreground">

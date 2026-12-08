@@ -94,3 +94,20 @@
   | `9c8966a` | 2026-12-08 11:09:10 +0800 | docs: v0.3.0 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.3.0 = feat commit `ca93756` + docs commit `9c8966a` + 本 hash 回填 commit；tag `v0.3.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.3.0` 可定位。
 - **关键决策**：用户澄清目标为左侧面板（v0.2.0 顶部工具栏改动保留）。保留高表现力控件（质感预设、尺寸/模切边、纹样/强度、揭起方向盘/程度、背景、重置），移除微调滑杆、折射叠层、图层区块与设置保存/导入。**仅删 UI**：settings.ts 与渲染器未动，被移除参数固定在默认值（layersOn 默认 true，图层效果照常生效），质感预设仍 patch grain/holoIntensity，默认外观与 v0.2.0 一致；与 v0.2.0 删底层代码的做法不同，因这些参数深度织入着色器/几何，剥离风险与目标不成比例。控件可从 git 历史恢复。
+---
+
+## v0.4.0 — 新拟物（米黄乳胶）全站重设计 + 画布交互调整
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 11:40–11:52 全站新拟物重设计：index.css 米黄乳胶令牌（neu 双阴影 + neu-surface 高光渐变 + apricot 点缀）、五原语凸起/按压化、Sidebar/App/StickerCanvas/GifExportDialog 去边框改凹陷/凸起语言；按用户追加要求实现中键拖动旋转（触屏单指等价）、移除锁定旋转（L 键/按钮/tiltLocked）、方向盘中心「○ 无揭起」归零键、defaultSettings.peelAmount 0.31 → 0；
+  - 2026-12-08 11:53 `tsc -b` + `vite build` 验证通过（857ms，923.20 kB / gzip 259.03 kB），lint 仅上游既有警告；版本号 → 0.4.0、README 同步、撰写变更文档 v0-4-0.md；
+  - FEAT_TIME feat 提交（含变更文档 v0-4-0.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-4-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | FEAT_TIME | feat: 新拟物米黄乳胶重设计与画布交互调整（v0.4.0） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.4.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.4.0 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.4.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.4.0` 可定位。
+- **关键决策**：新拟物不引入新样式体系——双阴影与高光渐变全部定义为 Tailwind v4 `@theme`/`@utility` 令牌（`shadow-neu-*`、`neu-surface`）。配色按用户参考图定为淡米黄乳胶 + 杏色点缀（初案为冷灰 + 紫，被用户否决）；暗色主题同步改暖可可。交互按用户追加要求收敛：旋转只由中键拖动（触屏单指）驱动，hover 跟随与锁定旋转删除，PNG 导出恒正面；揭起保持「方向键只改方向 + 滑杆改程度」，中心○键归零且默认平贴。渲染器仅注释更新，着色器/几何/导出链路未触碰。

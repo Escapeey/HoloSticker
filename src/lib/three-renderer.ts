@@ -940,13 +940,13 @@ export class HoloRenderer {
   async exportPNG(input: {
     settings: StickerSettings
     imgAspect: number
-    /** Keep the canvas tilt (used when rotation is locked). */
+    /** Keep the current canvas tilt instead of facing straight on. */
     keepTilt?: boolean
   }): Promise<Blob> {
     const prevW = this.canvas.width
     const prevH = this.canvas.height
     this.busy = true
-    // exports face straight on; lock the canvas ("L") to bake a tilt
+    // exports face straight on unless keepTilt bakes the current tilt
     const prevTilt = this.tilt.clone()
     const prevTarget = this.tiltTarget.clone()
     if (!input.keepTilt) {

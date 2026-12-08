@@ -33,7 +33,7 @@ export interface AnimResult {
 
 const bgClass: Record<GifBackground, string> = {
   transparent:
-    "bg-[length:20px_20px] bg-[image:repeating-conic-gradient(oklch(0.94_0_0)_0%_25%,white_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.24_0_0)_0%_25%,oklch(0.2_0_0)_0%_50%)]",
+    "bg-[length:20px_20px] bg-[image:repeating-conic-gradient(oklch(0.93_0.015_92)_0%_25%,oklch(0.97_0.01_92)_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.25_0.015_80)_0%_25%,oklch(0.3_0.015_80)_0%_50%)]",
   white: "bg-white",
   black: "bg-black",
 }
@@ -128,13 +128,13 @@ export function GifExportDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[oklch(0.25_0.02_80/0.5)] backdrop-blur-xs" />
         <Dialog.Content
           // buttons disable while encoding, which moves focus out of the
           // dialog; without these Radix reads that as a dismissal
           onFocusOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
-          className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-background p-4 shadow-lg outline-none"
+          className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-background p-4 shadow-neu-raised outline-none"
         >
           <div className="mb-3 flex items-center justify-between">
             <Dialog.Title className="text-sm font-semibold">
@@ -154,7 +154,7 @@ export function GifExportDialog({
 
           <div
             className={cn(
-              "relative aspect-square w-full overflow-hidden rounded-lg border",
+              "relative aspect-square w-full overflow-hidden rounded-xl",
               bgClass[effectiveBackground],
             )}
           >
@@ -178,6 +178,11 @@ export function GifExportDialog({
             ) : (
               <canvas ref={canvasRef} className="size-full" />
             )}
+            {/* recessed latex frame around the preview */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 shadow-neu-pressed-sm"
+            />
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">

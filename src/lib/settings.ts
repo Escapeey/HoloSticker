@@ -83,7 +83,8 @@ export const defaultSettings: StickerSettings = {
   grain: 0,
   pattern: "linear",
   peelDirection: "top-right",
-  peelAmount: 0.31,
+  // start flat; the pad center button restores this state
+  peelAmount: 0,
   curl: 0.09,
   shadow: 0,
   light: { x: 0.65, y: 0.7 },
