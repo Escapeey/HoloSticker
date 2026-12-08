@@ -1,6 +1,5 @@
 import { useRef, useState } from "react"
 import { FileDown, FileUp, RotateCcw, X } from "lucide-react"
-import { HoloLogo } from "@/components/HoloLogo"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -167,10 +166,6 @@ export function Sidebar({
 
   return (
     <aside className="flex min-h-0 w-full flex-1 flex-col border-t bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0 md:border-t-0 md:border-r">
-      <div className="px-4 py-3">
-        <HoloLogo follow={!imageName} />
-      </div>
-      <Separator />
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 px-4 py-4">
           {/* Finish presets */}
