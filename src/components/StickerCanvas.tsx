@@ -7,6 +7,7 @@ interface Props {
   image: ImageBitmap | null
   imgAspect: number
   settings: StickerSettings
+  onChange: (patch: Partial<StickerSettings>) => void
   onRendererReady: (r: HoloRenderer) => void
 }
 
@@ -25,6 +26,7 @@ export function StickerCanvas({
   image,
   imgAspect,
   settings,
+  onChange,
   onRendererReady,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -54,6 +56,37 @@ export function StickerCanvas({
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
   }
+
+  // wheel (middle-button scroll) resizes the sticker. Native non-passive
+  // listener: React's onWheel is passive and cannot preventDefault the
+  // browser's scroll/zoom defaults.
+  const sizeRef = useRef(settings.size)
+  useEffect(() => {
+    sizeRef.current = settings.size
+  }, [settings.size])
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      // normalize line/page delta modes to pixels
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1
+      // scroll up enlarges; one notch (~100px) ≈ 10% size.
+      // range/step match the sidebar size slider (0.3–1, step 0.01)
+      const next =
+        Math.round(
+          Math.max(0.3, Math.min(1, sizeRef.current - e.deltaY * unit * 0.001)) *
+            100,
+        ) / 100
+      if (next === sizeRef.current) return
+      // commit to the ref immediately so rapid wheel events never read
+      // a stale size between renders
+      sizeRef.current = next
+      onChange({ size: next })
+    }
+    canvas.addEventListener("wheel", onWheel, { passive: false })
+    return () => canvas.removeEventListener("wheel", onWheel)
+  }, [onChange])
 
   // init renderer once
   useEffect(() => {
