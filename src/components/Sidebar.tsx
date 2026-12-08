@@ -37,13 +37,13 @@ const finishPresets: {
 // built-in artwork presets (static assets in public/presets); clicking one
 // loads it through the same pipeline as a user upload
 const imagePresets: { id: string; name: string; file: string }[] = [
-  { id: "claude", name: "Claude", file: "claude.jpg" },
-  { id: "deepseek", name: "DeepSeek", file: "deepseek.jpg" },
-  { id: "gemini", name: "Gemini", file: "gemini.jpg" },
-  { id: "gpt", name: "GPT", file: "gpt.jpg" },
-  { id: "grok", name: "Grok", file: "grok.jpg" },
-  { id: "kimi", name: "Kimi", file: "kimi.jpg" },
-  { id: "qwen", name: "千问", file: "qwen.jpg" },
+  { id: "claude", name: "Claude", file: "claude.png" },
+  { id: "deepseek", name: "DeepSeek", file: "deepseek.png" },
+  { id: "gemini", name: "Gemini", file: "gemini.png" },
+  { id: "gpt", name: "GPT", file: "gpt.png" },
+  { id: "grok", name: "Grok", file: "grok.png" },
+  { id: "kimi", name: "Kimi", file: "kimi.png" },
+  { id: "qwen", name: "千问", file: "qwen.png" },
   { id: "hakimi", name: "哈基米", file: "hakimi.png" },
 ]
 const presetUrl = (file: string) =>
