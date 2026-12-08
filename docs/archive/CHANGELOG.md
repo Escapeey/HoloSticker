@@ -349,6 +349,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `169d76a` | 2026-12-08 16:05 | feat: 页脚右下角改为开发者署名与上库地址（v0.10.3） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.3 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.10.3 = feat commit `169d76a` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.3` 可定位。
+  | `52f8dbd` | 2026-12-08 16:05 | docs: v0.10.3 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.10.3 = feat commit `169d76a` + docs commit `52f8dbd` + 本 hash 回填 commit；tag `v0.10.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.3` 可定位。
 - **关键决策**：治理文档提示属内部开发信息，从面向用户的页脚移除（文档本体仍保留于 docs/archive/）；上库地址按用户原文显示完整 .git 串、href 用可浏览仓库页（去 .git），rel=noreferrer 防 referrer 泄漏与反向 tab 控制；窄屏靠 flex-wrap + truncate 兜底；UI 文案微调走 patch（沿用 v0.6.2 先例）；本工程首次建立远端 origin 并推送 main + 全部 tag。
