@@ -230,6 +230,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `dfbe9f0` | 2026-12-08 15:00 | feat: 内置图案预设——8 个一键载入缩略图（v0.7.0） |
-  | `DOCS_HASH` | DOCS_TIME | docs: v0.7.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.7.0 = feat commit `dfbe9f0` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.7.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.0` 可定位。
+  | `99484dc` | 2026-12-08 15:00 | docs: v0.7.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.7.0 = feat commit `dfbe9f0` + docs commit `99484dc` + 本 hash 回填 commit；tag `v0.7.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.0` 可定位。
 - **关键决策**：照搬 PerlerBeads 模式但适配单图案槽——仅取原图不取剪影；载入复用上传管线（fetch → File → onUpload），零新增状态：选中高亮靠 imageName 与素材文件名相等判定；素材文件名 ascii 化避免中文 URL 问题；缩略图 lazy 加载。jpg 无 alpha → 预设模切为矩形轮廓，与上传 jpg 行为一致（透明底版本列遗留）。
