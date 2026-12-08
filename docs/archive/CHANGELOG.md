@@ -342,13 +342,13 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 16:00–16:04 用户要求界面右下角移除「变更文档 / 开发者日志」字样，改为「开发者:d00944037」与上库地址，并推送到该仓库：App.tsx 页脚右侧改为署名 span + 上库外链（显示「上库：https://github.com/Escapeey/HoloSticker.git」，href 指向仓库页、target=_blank rel=noreferrer、title 全文、truncate + hover 杏色），页脚加 flex-wrap 兜底窄屏；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.3、README 同步、撰写变更文档 v0-10-3.md；
-  - 2026-12-08 FEAT_TIME feat 提交（含变更文档 v0-10-3.md）；随后回填本日志，docs 提交并打 tag；新增 origin 远端并推送 main 与全部版本 tag（上库）。
+  - 2026-12-08 16:05 feat 提交（含变更文档 v0-10-3.md）；随后回填本日志，docs 提交并打 tag；新增 origin 远端并推送 main 与全部版本 tag（上库）。
 - **回溯点文档**：`docs/archive/version/v0-10-3.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | feat: 页脚右下角改为开发者署名与上库地址（v0.10.3） |
+  | `169d76a` | 2026-12-08 16:05 | feat: 页脚右下角改为开发者署名与上库地址（v0.10.3） |
   | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.3 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.10.3 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.3` 可定位。
+- **版本 commit 位置总结**：v0.10.3 = feat commit `169d76a` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.3` 可定位。
 - **关键决策**：治理文档提示属内部开发信息，从面向用户的页脚移除（文档本体仍保留于 docs/archive/）；上库地址按用户原文显示完整 .git 串、href 用可浏览仓库页（去 .git），rel=noreferrer 防 referrer 泄漏与反向 tab 控制；窄屏靠 flex-wrap + truncate 兜底；UI 文案微调走 patch（沿用 v0.6.2 先例）；本工程首次建立远端 origin 并推送 main + 全部 tag。
