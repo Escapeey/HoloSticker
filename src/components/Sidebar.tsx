@@ -32,15 +32,23 @@ const finishPresets: {
 
 // built-in artwork presets (static assets in public/presets); clicking one
 // loads it through the same pipeline as a user upload
-const imagePresets: { id: string; name: string; file: string }[] = [
+// thumbClass overrides the default object-top framing per preset:
+// qwen shifts the crop down so the head sits like the other portraits;
+// hakimi centers the cat subject instead of the scenery above it
+const imagePresets: {
+  id: string
+  name: string
+  file: string
+  thumbClass?: string
+}[] = [
   { id: "claude", name: "Claude", file: "claude.png" },
   { id: "deepseek", name: "DeepSeek", file: "deepseek.png" },
   { id: "gemini", name: "Gemini", file: "gemini.png" },
   { id: "gpt", name: "GPT", file: "gpt.png" },
   { id: "grok", name: "Grok", file: "grok.png" },
   { id: "kimi", name: "Kimi", file: "kimi.png" },
-  { id: "qwen", name: "千问", file: "qwen.png" },
-  { id: "hakimi", name: "哈基米", file: "hakimi.png" },
+  { id: "qwen", name: "千问", file: "qwen.png", thumbClass: "object-[50%_30%]" },
+  { id: "hakimi", name: "哈基米", file: "hakimi.png", thumbClass: "object-[50%_65%]" },
 ]
 const presetUrl = (file: string) =>
   `${import.meta.env.BASE_URL}presets/${file}`
@@ -228,7 +236,10 @@ export function Sidebar({
                   src={presetUrl(p.file)}
                   alt={p.name}
                   loading="lazy"
-                  className="aspect-square w-full rounded-lg object-cover object-top"
+                  className={cn(
+                    "aspect-square w-full rounded-lg object-cover",
+                    p.thumbClass ?? "object-top",
+                  )}
                 />
                 <span
                   className={cn(
