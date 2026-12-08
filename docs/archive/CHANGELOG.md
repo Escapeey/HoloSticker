@@ -1,0 +1,24 @@
+# 开发者日志（Developer Log）
+
+按版本号记录每次改动的时间点、回溯点文档路径、git commit 信息。
+规范见 `CLAUDE.md`；各版本回溯点详情见 `docs/archive/version/`。
+注意：本文件是**本工程治理日志**，与应用内 “What's new” 解析的根目录 `CHANGELOG.md`（上游 changesets 格式）相互独立。
+
+---
+
+## v0.0.1 — 工程初始化（holosticker.dev 复刻基线）
+
+- **时间点**（UTC+8）：
+  - 2026-12-07 21:16–21:30 站点逆向分析（HTML/bundle/着色器字符串提取），发现 MIT 上游仓库，导入源码并完成 3 处最小适配；
+  - 2026-12-08 09:20–09:26 依赖安装（519 packages）、`npm run build` 验证通过、dev server HTTP 200 验证、git 建库与基线提交；
+  - 2026-12-08 09:26 回填本日志与变更文档，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-0-1.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **辅助产物**：`docs/reverse-engineering.md`（逆向分析报告）、`CLAUDE.md`（治理规范）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `fe3bd49` | 2026-12-08 09:25:40 +0800 | chore: import holosticker v1.6.1 (MIT, jal-co/holosticker@34688eb) as baseline |
+  | （本条目所在 docs commit，hash 见下方 tag 说明） | 2026-12-08 09:26 | docs: v0.0.1 变更文档与开发者日志（回填基线 commit 信息） |
+- **版本 commit 位置总结**：v0.0.1 = 基线 commit `fe3bd49` + 本 docs commit；tag `v0.0.1` 打在版本最后一个 commit（docs commit）上，`git show v0.0.1` 可定位。
+- **上游基线**：jal-co/holosticker v1.6.1 @ `34688eb`（MIT，LICENSE 保留）。
