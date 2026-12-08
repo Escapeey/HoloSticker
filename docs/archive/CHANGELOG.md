@@ -91,6 +91,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `ca93756` | 2026-12-08 11:08:10 +0800 | feat: 精简左侧设置面板（v0.3.0） |
-  | `DOCS_HASH` | 2026-12-08 11:10 | docs: v0.3.0 开发者日志（回填 feat commit 信息） |
-- **版本 commit 位置总结**：v0.3.0 = feat commit `ca93756` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.3.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.3.0` 可定位。
+  | `9c8966a` | 2026-12-08 11:09:10 +0800 | docs: v0.3.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.3.0 = feat commit `ca93756` + docs commit `9c8966a` + 本 hash 回填 commit；tag `v0.3.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.3.0` 可定位。
 - **关键决策**：用户澄清目标为左侧面板（v0.2.0 顶部工具栏改动保留）。保留高表现力控件（质感预设、尺寸/模切边、纹样/强度、揭起方向盘/程度、背景、重置），移除微调滑杆、折射叠层、图层区块与设置保存/导入。**仅删 UI**：settings.ts 与渲染器未动，被移除参数固定在默认值（layersOn 默认 true，图层效果照常生效），质感预设仍 patch grain/holoIntensity，默认外观与 v0.2.0 一致；与 v0.2.0 删底层代码的做法不同，因这些参数深度织入着色器/几何，剥离风险与目标不成比例。控件可从 git 历史恢复。
