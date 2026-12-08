@@ -216,3 +216,20 @@
   | `feec5cf` | 2026-12-08 14:52 | docs: v0.6.2 开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.6.2 = fix commit `2750ba4` + docs commit `feec5cf` + 本 hash 回填 commit；tag `v0.6.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.2` 可定位。
 - **关键决策**：仅重排 `finishPresets` 数组（渲染按 map 顺序），不改各预设 patch 与选中态逻辑；与 v0.6.1 分手感修复为两个版本，各自独立可回溯。
+
+---
+
+## v0.7.0 — 内置图案预设（一键载入）
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 14:55–14:59 参考 PerlerBeads 的 assets/presets + 缩略图网格做法：复制其 8 张原图到 `public/presets/`（ascii 文件名），Sidebar「图案」区新增 4×2 缩略图网格（imagePresets + presetUrl），点击 fetch → File → 复用 onUpload 管线，选中态以 `imageName === p.file` 判定（上传/移除自动取消高亮）；`tsc -b` + `vite build` 验证通过（dist/presets 已含素材），lint 仅上游既有警告；版本号 → 0.7.0、README 同步、撰写变更文档 v0-7-0.md；
+  - 2026-12-08 15:00 feat 提交（含变更文档 v0-7-0.md 与 8 个素材文件）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-7-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `dfbe9f0` | 2026-12-08 15:00 | feat: 内置图案预设——8 个一键载入缩略图（v0.7.0） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.7.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.7.0 = feat commit `dfbe9f0` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.7.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.0` 可定位。
+- **关键决策**：照搬 PerlerBeads 模式但适配单图案槽——仅取原图不取剪影；载入复用上传管线（fetch → File → onUpload），零新增状态：选中高亮靠 imageName 与素材文件名相等判定；素材文件名 ascii 化避免中文 URL 问题；缩略图 lazy 加载。jpg 无 alpha → 预设模切为矩形轮廓，与上传 jpg 行为一致（透明底版本列遗留）。
