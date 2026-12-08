@@ -199,3 +199,20 @@
   | `75d9507` | 2026-12-08 14:50 | docs: v0.6.1 开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.6.1 = fix commit `1c30fe8` + docs commit `75d9507` + 本 hash 回填 commit；tag `v0.6.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.1` 可定位。
 - **关键决策**：纯参数调整（v0.6.0 预留的手感微调点），不动语义与逻辑；加倍而非小幅上调，确保「太灵敏」的反馈被明显修正；仍偏灵敏/迟钝可继续调 `peelDragPx`。
+
+---
+
+## v0.6.2 — 质感预设排序：亮面/哑光移至闪粉之后
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 14:50–14:52 用户要求「把质感里面的亮面和哑光选项放到闪粉后面」→ `finishPresets` 数组重排为 全息、铬面、闪粉、亮面、哑光（patch 与选中逻辑不变）；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.6.2、README 同步、撰写变更文档 v0-6-2.md；
+  - 2026-12-08 14:52 fix 提交（含变更文档 v0-6-2.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-6-2.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `2750ba4` | 2026-12-08 14:52 | fix: 质感预设排序——亮面/哑光移至闪粉之后（v0.6.2） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.6.2 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.6.2 = fix commit `2750ba4` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.6.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.2` 可定位。
+- **关键决策**：仅重排 `finishPresets` 数组（渲染按 map 顺序），不改各预设 patch 与选中态逻辑；与 v0.6.1 分手感修复为两个版本，各自独立可回溯。
