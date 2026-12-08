@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { FileDown, FileUp, RotateCcw, X } from "lucide-react"
+import { RotateCcw, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -12,13 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
 import type {
   Finish,
-  HoloOverlay,
   HoloPattern,
-  LayerMaterial,
   PeelDirection,
   StickerSettings,
 } from "@/lib/settings"
@@ -42,8 +39,6 @@ interface Props {
   onChange: (patch: Partial<StickerSettings>) => void
   onUpload: (file: File) => void
   onRemove: () => void
-  onExportSettings: () => void
-  onImportSettings: (file: File) => void
   onReset: () => void
 }
 
@@ -157,12 +152,9 @@ export function Sidebar({
   onChange,
   onUpload,
   onRemove,
-  onExportSettings,
-  onImportSettings,
   onReset,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
-  const settingsFileRef = useRef<HTMLInputElement>(null)
 
   return (
     <aside className="flex min-h-0 w-full flex-1 flex-col border-t bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0 md:border-t-0 md:border-r">
@@ -257,33 +249,6 @@ export function Sidebar({
               format={(v) => v.toFixed(3)}
               onChange={(v) => onChange({ border: v })}
             />
-            <SliderRow
-              label="油墨"
-              value={settings.ink}
-              min={0}
-              max={2}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ ink: v })}
-            />
-            <SliderRow
-              label="浮雕"
-              value={settings.relief}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ relief: v })}
-            />
-            <SliderRow
-              label="切割容差"
-              value={settings.cutTolerance}
-              min={0}
-              max={0.12}
-              step={0.005}
-              format={(v) => v.toFixed(3)}
-              onChange={(v) => onChange({ cutTolerance: v })}
-            />
           </section>
 
           <Separator />
@@ -309,23 +274,6 @@ export function Sidebar({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label className="text-xs">折射叠层</Label>
-              <Select
-                value={settings.overlay}
-                onValueChange={(v) => onChange({ overlay: v as HoloOverlay })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">无</SelectItem>
-                  <SelectItem value="triangles">三角形</SelectItem>
-                  <SelectItem value="squares">方块</SelectItem>
-                  <SelectItem value="stripes">条纹</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
             <SliderRow
               label="强度"
               value={settings.holoIntensity}
@@ -335,114 +283,6 @@ export function Sidebar({
               format={(v) => `${Math.round(v * 100)}%`}
               onChange={(v) => onChange({ holoIntensity: v })}
             />
-            <SliderRow
-              label="条带频率"
-              value={settings.bands}
-              min={1}
-              max={20}
-              step={0.5}
-              format={(v) => v.toFixed(1)}
-              onChange={(v) => onChange({ bands: v })}
-            />
-            <SliderRow
-              label="色相偏移"
-              value={settings.hueShift}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 360)}°`}
-              onChange={(v) => onChange({ hueShift: v })}
-            />
-            <SliderRow
-              label="颗粒 / 闪光"
-              value={settings.grain}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ grain: v })}
-            />
-            <SliderRow
-              label="光源 X"
-              value={settings.light.x}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) =>
-                onChange({ light: { ...settings.light, x: v } })
-              }
-            />
-            <SliderRow
-              label="光源 Y"
-              value={settings.light.y}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) =>
-                onChange({ light: { ...settings.light, y: v } })
-              }
-            />
-          </section>
-
-          <Separator />
-
-          {/* 3D color layers */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                图层
-              </h2>
-              <Switch
-                checked={settings.layersOn}
-                onCheckedChange={(v) => onChange({ layersOn: v })}
-                aria-label="将颜色分离为 3D 图层"
-              />
-            </div>
-            {settings.layersOn && (
-              <>
-                <SliderRow
-                  label="厚度"
-                  value={settings.layerDepth}
-                  min={0.002}
-                  max={0.03}
-                  step={0.001}
-                  format={(v) => v.toFixed(3)}
-                  onChange={(v) => onChange({ layerDepth: v })}
-                />
-                <div className="space-y-2">
-                  {["衬底", "半切层", "图案"].map((name, i) => (
-                    <div key={name} className="flex items-center gap-2">
-                      <Label className="w-16 shrink-0 text-xs text-muted-foreground">
-                        {name}
-                      </Label>
-                      <Select
-                        value={settings.layerMaterials[i] ?? "auto"}
-                        onValueChange={(v) => {
-                          const next = [...settings.layerMaterials]
-                          next[i] = v as LayerMaterial
-                          onChange({ layerMaterials: next })
-                        }}
-                      >
-                        <SelectTrigger className="h-7 w-full text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="auto">全息箔（自动）</SelectItem>
-                          <SelectItem value="gloss">亮面</SelectItem>
-                          <SelectItem value="glitter">闪粉</SelectItem>
-                          <SelectItem value="chrome">铬面</SelectItem>
-                          <SelectItem value="matte">哑光</SelectItem>
-                          <SelectItem value="prism">棱镜刻面</SelectItem>
-                          <SelectItem value="satin">缎面</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
           </section>
 
           <Separator />
@@ -498,23 +338,6 @@ export function Sidebar({
               format={(v) => `${Math.round(v * 100)}%`}
               onChange={(v) => onChange({ peelAmount: v })}
             />
-            <SliderRow
-              label="卷曲半径"
-              value={settings.curl}
-              min={0.02}
-              max={0.25}
-              step={0.005}
-              onChange={(v) => onChange({ curl: v })}
-            />
-            <SliderRow
-              label="阴影"
-              value={settings.shadow}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => onChange({ shadow: v })}
-            />
           </section>
 
           <Separator />
@@ -553,48 +376,15 @@ export function Sidebar({
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               设置
             </h2>
-            <input
-              ref={settingsFileRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) onImportSettings(f)
-                e.target.value = ""
-              }}
-            />
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={onExportSettings}
-                title="将当前参数下载为 JSON 文件"
-              >
-                <FileDown aria-hidden />
-                保存
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={() => settingsFileRef.current?.click()}
-                title="加载已保存的设置 JSON 文件"
-              >
-                <FileUp aria-hidden />
-                导入
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex-1 text-muted-foreground"
-                onClick={onReset}
-              >
-                <RotateCcw aria-hidden />
-                重置
-              </Button>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full text-muted-foreground"
+              onClick={onReset}
+            >
+              <RotateCcw aria-hidden />
+              重置
+            </Button>
           </section>
         </div>
       </ScrollArea>

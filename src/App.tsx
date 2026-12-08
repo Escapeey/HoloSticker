@@ -116,18 +116,6 @@ export default function App() {
     setImageName(null)
   }, [])
 
-  const handleExportSettings = useCallback(() => {
-    const blob = new Blob([JSON.stringify(settings, null, 2)], {
-      type: "application/json",
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "holosticker-settings.json"
-    a.click()
-    URL.revokeObjectURL(url)
-  }, [settings])
-
   const encodeAnim = useCallback(
     async (opts: AnimExportOpts): Promise<AnimResult | null> => {
       const renderer = rendererRef.current
@@ -187,22 +175,6 @@ export default function App() {
     [encodeAnim],
   )
 
-  const handleImportSettings = useCallback(async (file: File) => {
-    try {
-      const parsed = JSON.parse(await file.text()) as Partial<StickerSettings>
-      // only accept known keys so a foreign JSON can't inject junk
-      const patchObj: Partial<StickerSettings> = {}
-      for (const key of Object.keys(defaultSettings) as (keyof StickerSettings)[]) {
-        if (key in parsed) {
-          ;(patchObj as Record<string, unknown>)[key] = parsed[key]
-        }
-      }
-      setSettings({ ...defaultSettings, ...patchObj })
-    } catch {
-      alert("无法读取该设置文件。")
-    }
-  }, [])
-
   const handleRendererReady = useCallback((r: HoloRenderer) => {
     rendererRef.current = r
   }, [])
@@ -215,8 +187,6 @@ export default function App() {
         onChange={patch}
         onUpload={handleUpload}
         onRemove={handleRemoveImage}
-        onExportSettings={handleExportSettings}
-        onImportSettings={handleImportSettings}
         onReset={() => setSettings(defaultSettings)}
       />
       <main
