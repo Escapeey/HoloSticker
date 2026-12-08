@@ -367,6 +367,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `7eeaa75` | 2026-12-08 16:28 | fix: 页脚右下角移除上库地址链接，仅保留开发者署名（v0.10.4） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.4 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.10.4 = fix commit `7eeaa75` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.4` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.4` 可定位。
+  | `7da0979` | 2026-12-08 16:28 | docs: v0.10.4 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.10.4 = fix commit `7eeaa75` + docs commit `7da0979` + 本 hash 回填 commit；tag `v0.10.4` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.4` 可定位。
 - **关键决策**：「上库」是操作指令（推送到远端）而非界面文案——删除 v0.10.3 误加的外链，右下角仅保留署名；更正 v0.10.3 条目「已推送 main 与全部 tag」为提前记录：origin 于本版本 16:22 才添加，推送因 github.com 不可达（连接重置/超时，本机无代理）失败，上库截至本版本未成功，待网络恢复后补推并回填；UI 文案修正走 patch（沿用 v0.4.1 先例）。
