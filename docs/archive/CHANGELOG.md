@@ -402,6 +402,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `45627dd` | 2026-12-08 17:31 | fix: 缩略图按预设单独取景——千问头部对齐、哈基米对准猫主体（v0.10.6） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.6 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.10.6 = fix commit `45627dd` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.6` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.6` 可定位。
+  | `58eb324` | 2026-12-08 17:31 | docs: v0.10.6 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.10.6 = fix commit `45627dd` + docs commit `58eb324` + 本 hash 回填 commit；tag `v0.10.6` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.6` 可定位。
 - **关键决策**：统一 object-top 无法兼顾个别素材构图——改为数据驱动的单预设取景覆盖（thumbClass 任意值类），默认仍顶部对齐；百分比按源图像素坐标推算（方形窗口高 1152、纵向溢出 912、窗口顶 = p×912），千问 30% 使头部进入其他预设的 3%–20% 区间，哈基米 65% 使猫主体充满方框；只改预览取景不动素材（缩略图与载入贴纸共用 PNG，object-position 不影响载入结果）；用 `??` 取默认避免 object-position 类冲突；UI 显示修正走 patch。
