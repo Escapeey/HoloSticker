@@ -58,3 +58,21 @@
   | `759877d` | 2026-12-08 10:03:37 +0800 | docs: v0.1.1 变更文档与开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.1.1 = fix commit `392ed6a` + docs commit `759877d` + 本 hash 回填 commit；tag `v0.1.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.1` 可定位。
 - **说明**：被删图标为产品字标（非上游作者署名），MIT LICENSE/版权声明与 README 出处保留；组件与资源可从 git 历史恢复。同一消息中用户另要求讲解左侧设置作用，属说明性内容，无代码改动。
+
+---
+
+## v0.2.0 — 精简顶部工具栏导出菜单
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 10:30–10:36 移除 React 组件 / GLB 导出菜单项与回调、删除孤儿组件 ComponentExportDialog 与 react-export 库、删除 exportGLB 方法与 react-export 剥离标记、GIF/MP4 合并为「动画」入口、GifExportDialog 去除 initialFormat、版本号 → 0.2.0、CLAUDE.md/README 同步；
+  - 2026-12-08 10:36 `tsc -b` + `vite build` 验证通过（831ms），悬空引用 grep 无命中，lint 仅上游既有警告；
+  - 2026-12-08 10:46 feat 提交（含变更文档 v0-2-0.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-2-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `d8ff386` | 2026-12-08 10:46:51 +0800 | feat: 精简顶部工具栏导出菜单（v0.2.0） |
+  | `DOCS_HASH` | 2026-12-08 10:47 | docs: v0.2.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.2.0 = feat commit `d8ff386` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.2.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.2.0` 可定位。
+- **关键决策**：导出菜单从 5 项（PNG/GIF/MP4/React/GLB）收敛到 2 项（PNG 图片、动画）。React 组件 / GLB 为小众导出，移除；GIF 与 MP4 打开同一对话框且框内已有格式下拉，合并为「动画」入口，功能无损。核心 PNG/GIF/视频导出链路、着色器、几何、设置逻辑均未触碰。被删文件与方法可从 git 历史恢复。
