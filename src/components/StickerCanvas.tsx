@@ -15,8 +15,9 @@ interface Props {
 // fixed px keeps the feel consistent regardless of canvas size
 const dragSensitivityPx = 160
 
-// pixels of inward drag per unit of peel amount (slider range 0–0.9)
-const peelDragPx = 300
+// pixels of inward drag per unit of peel amount (slider range 0–0.9);
+// 600 keeps the pull deliberate — full peel needs ~540px of inward drag
+const peelDragPx = 600
 
 // 45° screen-angle sectors (y down) starting at +x, for quantizing the
 // grab position / drag direction to the 8 pad directions;
