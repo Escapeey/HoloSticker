@@ -13,11 +13,12 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
-import type {
-  Finish,
-  HoloPattern,
-  PeelDirection,
-  StickerSettings,
+import {
+  defaultPeelAmount,
+  type Finish,
+  type HoloPattern,
+  type PeelDirection,
+  type StickerSettings,
 } from "@/lib/settings"
 
 // one-tap finish presets; each patches the finish plus the foil sliders
@@ -310,7 +311,17 @@ export function Sidebar({
                         settings.peelDirection === d.value
                       }
                       aria-label={d.label}
-                      onClick={() => onChange({ peelDirection: d.value })}
+                      onClick={() =>
+                        onChange({
+                          peelDirection: d.value,
+                          // from flat, a direction pick implies peeling;
+                          // the slider only fine-tunes an existing peel
+                          peelAmount:
+                            settings.peelAmount > 0
+                              ? settings.peelAmount
+                              : defaultPeelAmount,
+                        })
+                      }
                       className={cn(
                         "flex size-9 items-center justify-center rounded-xl text-sm transition-[color,background-color,box-shadow]",
                         settings.peelAmount > 0 &&

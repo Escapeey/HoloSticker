@@ -66,6 +66,9 @@ export interface StickerSettings {
   exportSize: number
 }
 
+/** Peel amount applied when a direction is picked from the flat state. */
+export const defaultPeelAmount = 0.31
+
 export const defaultSettings: StickerSettings = {
   finish: "holo",
   size: 0.74,
