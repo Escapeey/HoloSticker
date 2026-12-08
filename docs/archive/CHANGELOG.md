@@ -37,5 +37,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `f051b2f` | 2026-12-08 09:54:14 +0800 | feat: 界面中文化并移除原作者相关元素（v0.1.0） |
-- **版本 commit 位置总结**：v0.1.0 = feat commit `f051b2f` + docs commit（变更文档与本日志）+ 本 hash 回填 commit；tag `v0.1.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.0` 可定位。
+  | `7dec0c7` | 2026-12-08 09:55:40 +0800 | docs: v0.1.0 变更文档与开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.1.0 = feat commit `f051b2f` + docs commit `7dec0c7` + 本 hash 回填 commit；tag `v0.1.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.0` 可定位。
 - **关键决策**：删除应用内 “What's new” 对话框（内容源自上游作者发版史，属作者相关）；根 `CHANGELOG.md` 自此仅作上游历史存档，不再被应用解析。MIT `LICENSE`/版权声明与 README 出处声明保留。
