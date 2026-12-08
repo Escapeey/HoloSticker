@@ -233,3 +233,20 @@
   | `99484dc` | 2026-12-08 15:00 | docs: v0.7.0 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.7.0 = feat commit `dfbe9f0` + docs commit `99484dc` + 本 hash 回填 commit；tag `v0.7.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.0` 可定位。
 - **关键决策**：照搬 PerlerBeads 模式但适配单图案槽——仅取原图不取剪影；载入复用上传管线（fetch → File → onUpload），零新增状态：选中高亮靠 imageName 与素材文件名相等判定；素材文件名 ascii 化避免中文 URL 问题；缩略图 lazy 加载。jpg 无 alpha → 预设模切为矩形轮廓，与上传 jpg 行为一致（透明底版本列遗留）。
+
+---
+
+## v0.7.1 — 内置图案预设更换为带背景新版素材
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 15:07–15:12 用户要求换用 `workspace/assets/贴纸` 下 8 张图（其余 7 张为 AI 生成带场景背景新版）：MD5 核对哈基米与现有一致不替换，其余 7 张 PNG（1152×2064）复制为 ascii 文件名并删除旧 jpg；`imagePresets` 7 条目 .jpg → .png；`tsc -b` + `vite build` 验证通过（dist/presets 为 8 张 png），lint 仅上游既有警告；版本号 → 0.7.1、README 同步、撰写变更文档 v0-7-1.md；
+  - 2026-12-08 15:13 chore 提交（含变更文档 v0-7-1.md 与素材 7 增 7 删）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-7-1.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `6b46410` | 2026-12-08 15:13 | chore: 内置图案预设更换为带背景新版素材（v0.7.1） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.7.1 开发者日志（回填 chore commit 信息） |
+- **版本 commit 位置总结**：v0.7.1 = chore commit `6b46410` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.7.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.7.1` 可定位。
+- **关键决策**：按用户说明 + MD5 核对只换 7 张（哈基米不变）；素材原样引入不压缩（用户自有资产），体积增至约 27MB 的风险与缩略图优化建议记录于变更文档；新 PNG 仍无 alpha，模切行为与 v0.7.0 一致。
