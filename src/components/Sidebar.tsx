@@ -159,9 +159,10 @@ export function Sidebar({
 
   return (
     <aside className="flex min-h-0 w-full flex-1 flex-col bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0">
-      {/* site name, top-left of the page; height matches the main header */}
+      {/* site name, top-left of the page; raised peach nameplate stands
+          out from the cream sidebar, same language as the primary button */}
       <div className="flex h-14 shrink-0 items-center px-4">
-        <h1 className="text-sm font-semibold tracking-wide text-foreground">
+        <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
           镭射贴纸生成器
         </h1>
       </div>
