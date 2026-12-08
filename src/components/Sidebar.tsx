@@ -34,6 +34,21 @@ const finishPresets: {
   { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
 ]
 
+// built-in artwork presets (static assets in public/presets); clicking one
+// loads it through the same pipeline as a user upload
+const imagePresets: { id: string; name: string; file: string }[] = [
+  { id: "claude", name: "Claude", file: "claude.jpg" },
+  { id: "deepseek", name: "DeepSeek", file: "deepseek.jpg" },
+  { id: "gemini", name: "Gemini", file: "gemini.jpg" },
+  { id: "gpt", name: "GPT", file: "gpt.jpg" },
+  { id: "grok", name: "Grok", file: "grok.jpg" },
+  { id: "kimi", name: "Kimi", file: "kimi.jpg" },
+  { id: "qwen", name: "千问", file: "qwen.jpg" },
+  { id: "hakimi", name: "哈基米", file: "hakimi.png" },
+]
+const presetUrl = (file: string) =>
+  `${import.meta.env.BASE_URL}presets/${file}`
+
 interface Props {
   settings: StickerSettings
   imageName: string | null
@@ -157,6 +172,20 @@ export function Sidebar({
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
 
+  // fetch the static asset and hand it to the upload pipeline as a File,
+  // so presets and user uploads share loading/error handling; naming the
+  // File after the asset also drives the active-preset highlight
+  const loadPreset = async (p: (typeof imagePresets)[number]) => {
+    try {
+      const res = await fetch(presetUrl(p.file))
+      if (!res.ok) throw new Error(String(res.status))
+      const blob = await res.blob()
+      onUpload(new File([blob], p.file, { type: blob.type }))
+    } catch {
+      alert("无法加载内置图案，请重试或上传本地图片。")
+    }
+  }
+
   return (
     <aside className="flex min-h-0 w-full flex-1 flex-col bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0">
       {/* site name, top-left of the page; raised peach nameplate stands
@@ -205,6 +234,48 @@ export function Sidebar({
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               图案
             </h2>
+            {/* one-click built-in artwork, same idea as PerlerBeads presets */}
+            <div
+              role="group"
+              aria-label="内置图案"
+              className="grid grid-cols-4 gap-1.5"
+            >
+              {imagePresets.map((p) => {
+                const active = imageName === p.file
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    title={`载入 ${p.name}`}
+                    onClick={() => void loadPreset(p)}
+                    className={cn(
+                      "flex flex-col items-center gap-1 rounded-xl p-1.5 transition-[color,background-color,box-shadow]",
+                      active
+                        ? "bg-muted/60 shadow-neu-pressed-sm"
+                        : "bg-background neu-surface shadow-neu-raised-sm",
+                    )}
+                  >
+                    <img
+                      src={presetUrl(p.file)}
+                      alt={p.name}
+                      loading="lazy"
+                      className="aspect-square w-full rounded-lg object-cover"
+                    />
+                    <span
+                      className={cn(
+                        "text-[10px] leading-none",
+                        active
+                          ? "font-medium text-apricot"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {p.name}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
             <input
               ref={fileRef}
               type="file"
