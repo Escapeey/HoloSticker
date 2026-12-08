@@ -46,8 +46,8 @@ export function StickerCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
   // middle-drag (mouse) / one-finger drag (touch & pen) rotates the sticker;
-  // left-drag (mouse) peels: the drag direction picks the side (the corner
-  // opposite the drag lifts), the drag distance sets the amount
+  // left-drag (mouse) peels: drag direction picks the side, drag distance
+  // sets the amount; the side stays locked until fully flattened
   const tiltRef = useRef({ x: 0, y: 0 })
   const dragRef = useRef<{
     x: number
@@ -58,8 +58,11 @@ export function StickerCanvas({
   const peelRef = useRef<{
     x0: number
     y0: number
-    // on-screen image diagonal (px) captured at press: dragging this far
-    // = full peel (0.9), so bottom-right → top-left peels everything
+    // peel amount at the anchor (press point, or the last re-anchor)
+    a0: number
+    // locked peel direction; null = flat, the next drag picks a side
+    dir: PeelDirection | null
+    // on-screen image diagonal (px): one diagonal of axial drag = full 0.9
     diag: number
     lastAmount: number
     lastDir: PeelDirection
@@ -176,10 +179,13 @@ export function StickerCanvas({
           e.preventDefault()
           e.currentTarget.setPointerCapture(e.pointerId)
           if (peelDrag) {
-            // press position is irrelevant — only the drag vector matters
+            // start from the current peel so pressing never jumps; the
+            // direction is locked while anything is lifted
             peelRef.current = {
               x0: e.clientX,
               y0: e.clientY,
+              a0: settings.peelAmount,
+              dir: settings.peelAmount > 0 ? settings.peelDirection : null,
               diag: Math.max(
                 1,
                 rendererRef.current?.getStickerDiagonalPx() ?? 1,
@@ -202,22 +208,46 @@ export function StickerCanvas({
           if (p) {
             const dx = e.clientX - p.x0
             const dy = e.clientY - p.y0
-            const len = Math.hypot(dx, dy)
-            if (len < 4) return
-            // the corner opposite the drag lifts: drag toward bottom-right
-            // peels top-left, drag down peels top
-            const idx =
-              ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
-            const dir = peelDirs[(idx + 4) % 8]
-            // absolute mapping: drag distance / image diagonal × full peel,
-            // so one diagonal of drag (bottom-right → top-left) = 0.9;
-            // dragging back to the press point flattens again
+            if (p.dir === null) {
+              // flat: the drag direction picks the side — the corner
+              // opposite the drag lifts (drag toward top-left peels
+              // bottom-right, drag down peels top)
+              const len = Math.hypot(dx, dy)
+              if (len < 4) return
+              const idx =
+                ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
+              p.dir = peelDirs[(idx + 4) % 8]
+            }
+            // axis locked to the lifted corner: only the drag component
+            // along it counts. Dragging away peels deeper, dragging toward
+            // the corner flattens — same rate both ways (one image diagonal
+            // = full 0.9). No other direction can switch the peel side
+            // until it is fully flat.
+            const ang = (peelDirs.indexOf(p.dir) * Math.PI) / 4
+            const proj = dx * Math.cos(ang) + dy * Math.sin(ang)
             const amount =
-              Math.round(Math.min(0.9, (len / p.diag) * 0.9) * 100) / 100
-            if (amount !== p.lastAmount || dir !== p.lastDir) {
+              Math.round(
+                Math.max(0, Math.min(0.9, p.a0 - (proj / p.diag) * 0.9)) * 100,
+              ) / 100
+            if (amount === 0) {
+              // fully flat: unlock and re-anchor so the next drag may pick
+              // a new side
+              p.x0 = e.clientX
+              p.y0 = e.clientY
+              p.a0 = 0
+              p.dir = null
+            } else if (amount === 0.9 && p.a0 !== 0.9) {
+              // hit full peel: re-anchor so dragging back flattens right
+              // away instead of replaying the overshoot
+              p.x0 = e.clientX
+              p.y0 = e.clientY
+              p.a0 = 0.9
+            }
+            const dirChanged = p.dir !== null && p.dir !== p.lastDir
+            if (amount !== p.lastAmount || dirChanged) {
               p.lastAmount = amount
-              p.lastDir = dir
-              onChange({ peelAmount: amount, peelDirection: dir })
+              if (p.dir !== null) p.lastDir = p.dir
+              onChange({ peelAmount: amount, peelDirection: p.lastDir })
             }
             return
           }

@@ -83,7 +83,7 @@ export const defaultSettings: StickerSettings = {
   grain: 0,
   pattern: "linear",
   peelDirection: "top-right",
-  // start flat; dragging back to the press point on the canvas flattens again
+  // start flat; dragging toward the lifted corner on the canvas flattens again
   peelAmount: 0,
   curl: 0.09,
   shadow: 0,
