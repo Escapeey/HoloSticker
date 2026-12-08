@@ -385,6 +385,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `301507c` | 2026-12-08 17:05 | fix: 内置图案缩略图顶部对齐裁切，超出方框显示上半部分（v0.10.5） |
-  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.5 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.10.5 = fix commit `301507c` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.5` 可定位。
+  | `edde4f4` | 2026-12-08 17:05 | docs: v0.10.5 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.10.5 = fix commit `301507c` + docs commit `edde4f4` + 本 hash 回填 commit；tag `v0.10.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.5` 可定位。
 - **关键决策**：`object-cover` 默认 `object-position: center` 使竖幅素材上下均裁、露出下半部分——单工具类 `object-top` 改顶部对齐即满足「超出方框显示上半部分」，横幅图左右裁切不受影响；不改素材、不加新样式体系；UI 显示修正走 patch（沿用 v0.6.2 先例）。
