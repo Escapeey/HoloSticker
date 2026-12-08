@@ -213,6 +213,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `2750ba4` | 2026-12-08 14:52 | fix: 质感预设排序——亮面/哑光移至闪粉之后（v0.6.2） |
-  | `DOCS_HASH` | DOCS_TIME | docs: v0.6.2 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.6.2 = fix commit `2750ba4` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.6.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.2` 可定位。
+  | `feec5cf` | 2026-12-08 14:52 | docs: v0.6.2 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.6.2 = fix commit `2750ba4` + docs commit `feec5cf` + 本 hash 回填 commit；tag `v0.6.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.2` 可定位。
 - **关键决策**：仅重排 `finishPresets` 数组（渲染按 map 顺序），不改各预设 patch 与选中态逻辑；与 v0.6.1 分手感修复为两个版本，各自独立可回溯。
