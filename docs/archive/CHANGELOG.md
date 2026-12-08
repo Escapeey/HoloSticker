@@ -395,13 +395,13 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 17:10–17:27 用户要求哈基米缩略图裁出主体、千问裁切略下移使头部与其他图一致：查看 8 张预设源图（均 1152×2064）标定坐标——Sidebar.tsx `imagePresets` 新增可选 `thumbClass`，千问 `object-[50%_30%]`（帽顶落缩略图约 12%、脸中心约 26%，对齐 Claude≈3%/Kimi≈6%/GPT≈20% 的头部区间）、哈基米 `object-[50%_65%]`（绒球恰入上缘、眼睛约 47%，猫头+围巾充满方框）；`<img>` 改 `cn(…, p.thumbClass ?? "object-top")`，其余 6 预设仍顶部对齐；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.6、README 同步、撰写变更文档 v0-10-6.md；
-  - 2026-12-08 FEAT_TIME fix 提交（含变更文档 v0-10-6.md）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.10.6 至 origin。
+  - 2026-12-08 17:31 fix 提交（含变更文档 v0-10-6.md）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.10.6 至 origin。
 - **回溯点文档**：`docs/archive/version/v0-10-6.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | fix: 缩略图按预设单独取景——千问头部对齐、哈基米对准猫主体（v0.10.6） |
+  | `45627dd` | 2026-12-08 17:31 | fix: 缩略图按预设单独取景——千问头部对齐、哈基米对准猫主体（v0.10.6） |
   | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.6 开发者日志（回填 fix commit 信息） |
-- **版本 commit 位置总结**：v0.10.6 = fix commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.6` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.6` 可定位。
+- **版本 commit 位置总结**：v0.10.6 = fix commit `45627dd` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.6` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.6` 可定位。
 - **关键决策**：统一 object-top 无法兼顾个别素材构图——改为数据驱动的单预设取景覆盖（thumbClass 任意值类），默认仍顶部对齐；百分比按源图像素坐标推算（方形窗口高 1152、纵向溢出 912、窗口顶 = p×912），千问 30% 使头部进入其他预设的 3%–20% 区间，哈基米 65% 使猫主体充满方框；只改预览取景不动素材（缩略图与载入贴纸共用 PNG，object-position 不影响载入结果）；用 `??` 取默认避免 object-position 类冲突；UI 显示修正走 patch。
