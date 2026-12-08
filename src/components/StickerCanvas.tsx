@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { HoloRenderer } from "@/lib/three-renderer"
-import type { StickerSettings } from "@/lib/settings"
+import type { PeelDirection, StickerSettings } from "@/lib/settings"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -14,6 +14,19 @@ interface Props {
 // pixels of drag per unit of tilt (full tilt range is [-1, 1]);
 // fixed px keeps the feel consistent regardless of canvas size
 const dragSensitivityPx = 160
+
+// 45° screen-angle sectors (y down) starting at +x, for quantizing the
+// left-drag peel direction to the 8 pad directions
+const peelDirs: PeelDirection[] = [
+  "right",
+  "bottom-right",
+  "bottom",
+  "bottom-left",
+  "left",
+  "top-left",
+  "top",
+  "top-right",
+]
 
 const bgClass: Record<StickerSettings["background"], string> = {
   transparent:
@@ -31,13 +44,24 @@ export function StickerCanvas({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
-  // middle-drag (mouse) / one-finger drag (touch & pen) rotates the sticker
+  // middle-drag (mouse) / one-finger drag (touch & pen) rotates the sticker;
+  // left-drag (mouse) pulls the peel
   const tiltRef = useRef({ x: 0, y: 0 })
   const dragRef = useRef<{
     x: number
     y: number
     tx: number
     ty: number
+  } | null>(null)
+  const peelRef = useRef<{
+    cx: number
+    cy: number
+    half: number
+    r0: number
+    a0: number
+    dir: PeelDirection
+    lastAmount: number
+    lastDir: PeelDirection
   } | null>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -49,8 +73,9 @@ export function StickerCanvas({
   }
 
   const endDrag = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragRef.current) return
+    if (!dragRef.current && !peelRef.current) return
     dragRef.current = null
+    peelRef.current = null
     setDragging(false)
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
@@ -139,21 +164,68 @@ export function StickerCanvas({
         ref={canvasRef}
         className={cn("size-full touch-none", dragging && "cursor-grabbing")}
         onPointerDown={(e) => {
+          if (dragRef.current || peelRef.current) return
           const middle = e.button === 1
           const touchDrag = e.button === 0 && e.pointerType !== "mouse"
-          if (!middle && !touchDrag) return
+          // left-drag peels the sticker (mouse only, needs an image)
+          const peelDrag =
+            e.button === 0 && e.pointerType === "mouse" && !!image
+          if (!middle && !touchDrag && !peelDrag) return
           // cancel the middle-click autoscroll / text selection defaults
           e.preventDefault()
           e.currentTarget.setPointerCapture(e.pointerId)
-          dragRef.current = {
-            x: e.clientX,
-            y: e.clientY,
-            tx: tiltRef.current.x,
-            ty: tiltRef.current.y,
+          if (peelDrag) {
+            const rect = e.currentTarget.getBoundingClientRect()
+            const cx = rect.left + rect.width / 2
+            const cy = rect.top + rect.height / 2
+            const half = Math.max(1, Math.min(rect.width, rect.height) / 2)
+            peelRef.current = {
+              cx,
+              cy,
+              half,
+              r0: Math.hypot(e.clientX - cx, e.clientY - cy) / half,
+              // start from the current peel so pressing never jumps
+              a0: settings.peelAmount,
+              dir: settings.peelDirection,
+              lastAmount: settings.peelAmount,
+              lastDir: settings.peelDirection,
+            }
+          } else {
+            dragRef.current = {
+              x: e.clientX,
+              y: e.clientY,
+              tx: tiltRef.current.x,
+              ty: tiltRef.current.y,
+            }
           }
           setDragging(true)
         }}
         onPointerMove={(e) => {
+          const p = peelRef.current
+          if (p) {
+            const dx = e.clientX - p.cx
+            const dy = e.clientY - p.cy
+            const r = Math.hypot(dx, dy) / p.half
+            // pull outward from the press point to peel more, push back
+            // toward the center to flatten; range/step match the slider
+            const amount =
+              Math.round(
+                Math.max(0, Math.min(0.9, p.a0 + (r - p.r0) / 0.6)) * 100,
+              ) / 100
+            // direction follows the pointer around the sticker center;
+            // near the center the angle is noisy, keep the last direction
+            if (r > 0.15) {
+              const idx =
+                ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
+              p.dir = peelDirs[idx]
+            }
+            if (amount !== p.lastAmount || p.dir !== p.lastDir) {
+              p.lastAmount = amount
+              p.lastDir = p.dir
+              onChange({ peelAmount: amount, peelDirection: p.dir })
+            }
+            return
+          }
           const d = dragRef.current
           if (!d) return
           applyTilt(

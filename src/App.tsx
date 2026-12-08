@@ -301,7 +301,7 @@ export default function App() {
           />
         </div>
         <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-background neu-surface px-2.5 py-1.5 text-xs text-muted-foreground shadow-neu-raised-sm">
-          中键拖动旋转 · 滚轮调尺寸
+          左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
         </span>
       </main>
       <GifExportDialog

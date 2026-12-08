@@ -159,6 +159,12 @@ export function Sidebar({
 
   return (
     <aside className="flex min-h-0 w-full flex-1 flex-col bg-sidebar md:h-full md:w-80 md:flex-none md:shrink-0">
+      {/* site name, top-left of the page; height matches the main header */}
+      <div className="flex h-14 shrink-0 items-center px-4">
+        <h1 className="text-sm font-semibold tracking-wide text-foreground">
+          镭射贴纸生成器
+        </h1>
+      </div>
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 px-4 py-4">
           {/* Finish presets */}

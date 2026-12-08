@@ -163,3 +163,20 @@
   | `c9d4565` | 2026-12-08 14:24 | docs: v0.5.0 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.5.0 = feat commit `2d9f005` + docs commit `c9d4565` + 本 hash 回填 commit；tag `v0.5.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.5.0` 可定位。
 - **关键决策**：滚轮与滑杆共用同一 settings.size（经 App 的稳定 patch），双向同步零额外状态；原生非 passive 监听才能拦截页面滚动/浏览器缩放；取值 clamp [0.3,1] 且对齐滑杆步进 0.01；sizeRef 先写后提交，连续滚动不丢增量。ctrl+滚轮（触控板捏合）在画布上同样映射为贴纸缩放。
+
+---
+
+## v0.6.0 — 左键拖动揭起 + 左上角网站名称
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 14:25–14:29 StickerCanvas 新增左键拖动揭起（peelRef 径向增量映射：程度 a0+(r-r0)/0.6 clamp 0–0.9，方向 atan2 量化 8 向、中心死区 0.15；仅鼠标左键且有图案；触屏单指仍旋转）；用户中途追加网站名称，Sidebar 顶部加 h-14 标题行「镭射贴纸生成器」；提示胶囊改「左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸」；`tsc -b` + `vite build` 两轮验证通过（含标题改动后复验），lint 仅上游既有警告；版本号 → 0.6.0、README 同步、撰写变更文档 v0-6-0.md；
+  - FEAT_TIME feat 提交（含变更文档 v0-6-0.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-6-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | FEAT_TIME | feat: 左键拖动揭起与左上角网站名称（v0.6.0） |
+  | `DOCS_HASH` | DOCS_TIME | docs: v0.6.0 开发者日志（回填 feat commit 信息） |
+- **版本 commit 位置总结**：v0.6.0 = feat commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.6.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.6.0` 可定位。
+- **关键决策**：揭起拖动使用「径向增量」而非从 0 起算——按下保留当前程度，外拉续增、内推抚平，无跳变；方向按指针绕中心角度量化 8 向，与方向盘共用 settings 双向同步；中心死区防角度抖动。网站名称与左键揭起合入同一版本（追加发生在提交前），标题行 h-14 与主 header 等高。触屏单指保持旋转，左键揭起仅限鼠标。
