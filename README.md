@@ -4,7 +4,7 @@
 
 - **基线来源**：[jal-co/holosticker](https://github.com/jal-co/holosticker)（MIT 许可证，上游 v1.6.1，commit `34688eb`）。`LICENSE` 与版权声明按 MIT 要求保留。
 - **开发规范**：遵循「版本号 + git commit + 开发者日志 + 变更文档」可回溯开发规范，规则见 [CLAUDE.md](CLAUDE.md)，开发者日志见 [docs/archive/CHANGELOG.md](docs/archive/CHANGELOG.md)，各版本变更文档见 `docs/archive/version/`。
-- **当前工程版本**：v0.1.0（记录于 `package.json` 与 git tag）。界面已中文化，原作者相关元素（X 关注、Share on X、GitHub 链接、署名等）已移除；上游 changelog 对话框随之删除，根 `CHANGELOG.md` 仅作上游历史存档。
+- **当前工程版本**：v0.1.1（记录于 `package.json` 与 git tag）。界面已中文化，原作者相关元素（X 关注、Share on X、GitHub 链接、署名等）已移除；上游 changelog 对话框随之删除，根 `CHANGELOG.md` 仅作上游历史存档。v0.1.1 另移除侧边栏左上角品牌图标 HoloLogo。
 - **逆向分析报告**：[docs/reverse-engineering.md](docs/reverse-engineering.md)。
 - **本地运行**：`npm install` → `npm run dev`（详见下方上游 README 原文）。
 

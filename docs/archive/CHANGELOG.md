@@ -55,5 +55,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `392ed6a` | 2026-12-08 10:03:01 +0800 | fix: 移除侧边栏左上角品牌图标 HoloLogo（v0.1.1） |
-- **版本 commit 位置总结**：v0.1.1 = fix commit `392ed6a` + docs commit（变更文档与本日志）+ 本 hash 回填 commit；tag `v0.1.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.1` 可定位。
+  | `759877d` | 2026-12-08 10:03:37 +0800 | docs: v0.1.1 变更文档与开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.1.1 = fix commit `392ed6a` + docs commit `759877d` + 本 hash 回填 commit；tag `v0.1.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.1` 可定位。
 - **说明**：被删图标为产品字标（非上游作者署名），MIT LICENSE/版权声明与 README 出处保留；组件与资源可从 git 历史恢复。同一消息中用户另要求讲解左侧设置作用，属说明性内容，无代码改动。
