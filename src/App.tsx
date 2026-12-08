@@ -341,21 +341,10 @@ export default function App() {
           </div>
         </section>
       </main>
-      {/* footer: name + version left, developer + upstream repo right */}
+      {/* footer: name + version left, developer right */}
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
         <span>HoloSticker v{pkg.version}</span>
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0">开发者:d00944037</span>
-          <a
-            href="https://github.com/Escapeey/HoloSticker"
-            target="_blank"
-            rel="noreferrer"
-            title="https://github.com/Escapeey/HoloSticker.git"
-            className="truncate transition-colors hover:text-apricot"
-          >
-            上库：https://github.com/Escapeey/HoloSticker.git
-          </a>
-        </span>
+        <span>开发者:d00944037</span>
       </footer>
       <GifExportDialog
         open={gifDialogOpen}

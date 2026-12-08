@@ -351,4 +351,22 @@
   | `169d76a` | 2026-12-08 16:05 | feat: 页脚右下角改为开发者署名与上库地址（v0.10.3） |
   | `52f8dbd` | 2026-12-08 16:05 | docs: v0.10.3 开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.10.3 = feat commit `169d76a` + docs commit `52f8dbd` + 本 hash 回填 commit；tag `v0.10.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.3` 可定位。
-- **关键决策**：治理文档提示属内部开发信息，从面向用户的页脚移除（文档本体仍保留于 docs/archive/）；上库地址按用户原文显示完整 .git 串、href 用可浏览仓库页（去 .git），rel=noreferrer 防 referrer 泄漏与反向 tab 控制；窄屏靠 flex-wrap + truncate 兜底；UI 文案微调走 patch（沿用 v0.6.2 先例）；本工程首次建立远端 origin 并推送 main + 全部 tag。
+- **关键决策**：治理文档提示属内部开发信息，从面向用户的页脚移除（文档本体仍保留于 docs/archive/）；上库地址按用户原文显示完整 .git 串、href 用可浏览仓库页（去 .git），rel=noreferrer 防 referrer 泄漏与反向 tab 控制；窄屏靠 flex-wrap + truncate 兜底；UI 文案微调走 patch（沿用 v0.6.2 先例）；本工程首次建立远端 origin 并推送 main + 全部 tag。（更正：推送当时被 auto 权限拦截未执行，实际见 v0.10.4 条目。）
+
+---
+
+## v0.10.4 — 页脚右下角移除上库链接（「上库」为推送指令而非界面文案）
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 16:20–16:27 用户澄清「上库xxx是一个命令，右下角不要出现这个」：App.tsx 页脚右侧删除上库 `<a>` 与 flex 容器，仅保留 `<span>开发者:d00944037</span>`，注释同步；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.4、README 同步、撰写变更文档 v0-10-4.md；
+  - 2026-12-08 16:22 添加 origin 远端成功（v0.10.3 收尾时该命令被 auto 权限拦截，当时未执行）；16:22–16:27 `git push -u origin main` 失败：github.com:443 发送中连接重置（curl 55），ls-remote / curl 复测连接超时（curl 28 / 000）；本机无系统代理、无 SSH 密钥、常见本地代理端口无监听——上库被网络阻断，待用户开启代理/VPN 后重试；
+  - 2026-12-08 FEAT_TIME fix 提交（含变更文档 v0-10-4.md）；随后回填本日志，docs 提交并打 tag。
+- **回溯点文档**：`docs/archive/version/v0-10-4.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `FEAT_HASH` | 2026-12-08 FEAT_TIME | fix: 页脚右下角移除上库地址链接，仅保留开发者署名（v0.10.4） |
+  | `DOCS_HASH` | 2026-12-08 DOCS_TIME | docs: v0.10.4 开发者日志（回填 fix commit 信息） |
+- **版本 commit 位置总结**：v0.10.4 = fix commit `FEAT_HASH` + docs commit `DOCS_HASH` + 本 hash 回填 commit；tag `v0.10.4` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.4` 可定位。
+- **关键决策**：「上库」是操作指令（推送到远端）而非界面文案——删除 v0.10.3 误加的外链，右下角仅保留署名；更正 v0.10.3 条目「已推送 main 与全部 tag」为提前记录：origin 于本版本 16:22 才添加，推送因 github.com 不可达（连接重置/超时，本机无代理）失败，上库截至本版本未成功，待网络恢复后补推并回填；UI 文案修正走 patch（沿用 v0.4.1 先例）。
