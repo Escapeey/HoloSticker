@@ -90,8 +90,8 @@ export function StickerCanvas({
       />
       {!image && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-muted-foreground">
-          <p className="text-sm font-medium">No artwork yet</p>
-          <p className="text-xs">Upload an SVG or PNG from the sidebar</p>
+          <p className="text-sm font-medium">还没有图案</p>
+          <p className="text-xs">从侧边栏上传 SVG 或 PNG</p>
         </div>
       )}
     </div>

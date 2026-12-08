@@ -54,7 +54,7 @@ function loadHtmlImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error("Could not load image"))
+    img.onerror = () => reject(new Error("无法加载图片"))
     img.src = url
   })
 }

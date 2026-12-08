@@ -30,8 +30,8 @@ Holosticker 本地复刻工程：Vite + React 19 + TypeScript + Tailwind CSS v4 
 ## 与上游文件的关系（避免混淆）
 
 - 根目录 `AGENTS.md`、`.changeset/`、`.github/workflows/` 是**上游仓库**的贡献约定（changesets 发版、禁止 AI 署名等），仅作参考资料保留；**本地开发以本文件为准**。
-- 根目录 `CHANGELOG.md` 是上游 changesets 格式，被应用内 “What's new” 对话框解析（`src/lib/changelog.ts`），**不要手工编辑**，也不要与 `docs/archive/CHANGELOG.md`（我们的开发者日志）混淆。
-- 上游品牌元素（twitter:site、Share on X 的 @jalcowastaken、holosticker.dev 链接等）目前保留，去品牌化属后续版本候选改动。
+- 根目录 `CHANGELOG.md` 是上游 changesets 格式的历史记录，**不要手工编辑**，也不要与 `docs/archive/CHANGELOG.md`（我们的开发者日志）混淆。v0.1.0 起应用内 “What's new” 对话框与解析器（`src/lib/changelog.ts`、`src/components/ChangelogDialog.tsx`）已删除，该文件仅存档。
+- 上游作者相关元素（X 关注链接、Share on X、GitHub 链接、twitter:site、“by JALCO” 署名等）已在 v0.1.0 全部移除；界面文案为中文。MIT 要求的 `LICENSE` 与版权声明、README 出处声明保留。
 
 ## 架构速览
 
@@ -55,3 +55,4 @@ npm run lint       # oxlint
 ## 代码约定（沿用上游）
 
 Tailwind 工具类（不引入新样式体系）；新颜色用 oklch；UI 原语取自 `src/components/ui/`。
+用户可见文案（含 aria-label / title / alt）用中文；代码注释与导出文件名沿用英文。

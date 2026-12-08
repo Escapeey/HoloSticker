@@ -75,7 +75,7 @@ export function HoloLogo({ follow = true }: { follow?: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Holosticker by JALCO"
+      aria-label="Holosticker"
       role="img"
       className="h-20 w-full touch-none"
     />

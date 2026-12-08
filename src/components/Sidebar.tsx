@@ -30,11 +30,11 @@ const finishPresets: {
   label: string
   patch: Partial<StickerSettings>
 }[] = [
-  { id: "holo", label: "Holo", patch: { finish: "holo", holoIntensity: 0.85, grain: 0.35 } },
-  { id: "gloss", label: "Glossy", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
-  { id: "matte", label: "Matte", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
-  { id: "chrome", label: "Chrome", patch: { finish: "chrome", holoIntensity: 0.2, grain: 0 } },
-  { id: "glitter", label: "Glitter", patch: { finish: "glitter", holoIntensity: 1, grain: 1 } },
+  { id: "holo", label: "全息", patch: { finish: "holo", holoIntensity: 0.85, grain: 0.35 } },
+  { id: "gloss", label: "亮面", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
+  { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
+  { id: "chrome", label: "铬面", patch: { finish: "chrome", holoIntensity: 0.2, grain: 0 } },
+  { id: "glitter", label: "闪粉", patch: { finish: "glitter", holoIntensity: 1, grain: 1 } },
 ]
 
 interface Props {
@@ -85,16 +85,20 @@ function SliderRow({
 }
 
 // 3×3 spatial pad, row-major; null is the inert center
-const directionPad: ({ value: PeelDirection; arrow: string } | null)[] = [
-  { value: "top-left", arrow: "↖" },
-  { value: "top", arrow: "↑" },
-  { value: "top-right", arrow: "↗" },
-  { value: "left", arrow: "←" },
+const directionPad: ({
+  value: PeelDirection
+  arrow: string
+  label: string
+} | null)[] = [
+  { value: "top-left", arrow: "↖", label: "左上" },
+  { value: "top", arrow: "↑", label: "上" },
+  { value: "top-right", arrow: "↗", label: "右上" },
+  { value: "left", arrow: "←", label: "左" },
   null,
-  { value: "right", arrow: "→" },
-  { value: "bottom-left", arrow: "↙" },
-  { value: "bottom", arrow: "↓" },
-  { value: "bottom-right", arrow: "↘" },
+  { value: "right", arrow: "→", label: "右" },
+  { value: "bottom-left", arrow: "↙", label: "左下" },
+  { value: "bottom", arrow: "↓", label: "下" },
+  { value: "bottom-right", arrow: "↘", label: "右下" },
 ]
 
 function Dropzone({
@@ -139,10 +143,10 @@ function Dropzone({
         <path fillRule="evenodd" clipRule="evenodd" d="M18.25 3C19.7688 3 21 4.23122 21 5.75V14.1699C20.2645 13.7443 19.4109 13.5 18.5 13.5C16.0512 13.5 14.0149 15.2607 13.585 17.585L9.2373 13.2373C8.55392 12.5541 7.44608 12.5541 6.7627 13.2373L4.5 15.5V18.25C4.5 18.9404 5.05964 19.5 5.75 19.5H13.6006C13.7095 20.0364 13.9052 20.5409 14.1709 21H5.75C4.23122 21 3 19.7688 3 18.25V5.75C3 4.23122 4.23122 3 5.75 3H18.25ZM15 6.5C13.6193 6.5 12.5 7.61929 12.5 9C12.5 10.3807 13.6193 11.5 15 11.5C16.3807 11.5 17.5 10.3807 17.5 9C17.5 7.61929 16.3807 6.5 15 6.5Z" />
       </svg>
       <span className="text-xs font-medium text-foreground">
-        {imageName ? "Replace artwork" : "Upload artwork"}
+        {imageName ? "替换图案" : "上传图案"}
       </span>
       <span className="text-[11px]">
-        Drop or click · SVG, PNG, JPG, WebP
+        拖放或点击 · SVG、PNG、JPG、WebP
       </span>
     </button>
   )
@@ -172,11 +176,11 @@ export function Sidebar({
           {/* Finish presets */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Finish
+              质感
             </h2>
             <div
               role="radiogroup"
-              aria-label="Finish preset"
+              aria-label="质感预设"
               className="grid grid-cols-5 gap-0.5 rounded-lg border bg-muted/50 p-0.5"
             >
               {finishPresets.map((p) => (
@@ -204,7 +208,7 @@ export function Sidebar({
           {/* Artwork */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Artwork
+              图案
             </h2>
             <input
               ref={fileRef}
@@ -232,7 +236,7 @@ export function Sidebar({
                 </span>
                 <button
                   type="button"
-                  aria-label="Remove artwork"
+                  aria-label="移除图案"
                   onClick={onRemove}
                   className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
                 >
@@ -241,7 +245,7 @@ export function Sidebar({
               </div>
             )}
             <SliderRow
-              label="Sticker size"
+              label="贴纸尺寸"
               value={settings.size}
               min={0.3}
               max={1}
@@ -250,7 +254,7 @@ export function Sidebar({
               onChange={(v) => onChange({ size: v })}
             />
             <SliderRow
-              label="Die-cut border"
+              label="模切边"
               value={settings.border}
               min={0}
               max={0.08}
@@ -259,7 +263,7 @@ export function Sidebar({
               onChange={(v) => onChange({ border: v })}
             />
             <SliderRow
-              label="Ink"
+              label="油墨"
               value={settings.ink}
               min={0}
               max={2}
@@ -268,7 +272,7 @@ export function Sidebar({
               onChange={(v) => onChange({ ink: v })}
             />
             <SliderRow
-              label="Relief"
+              label="浮雕"
               value={settings.relief}
               min={0}
               max={1}
@@ -277,7 +281,7 @@ export function Sidebar({
               onChange={(v) => onChange({ relief: v })}
             />
             <SliderRow
-              label="Cut tolerance"
+              label="切割容差"
               value={settings.cutTolerance}
               min={0}
               max={0.12}
@@ -292,10 +296,10 @@ export function Sidebar({
           {/* Holographic foil */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Holographic foil
+              全息箔
             </h2>
             <div className="space-y-2">
-              <Label className="text-xs">Pattern</Label>
+              <Label className="text-xs">纹样</Label>
               <Select
                 value={settings.pattern}
                 onValueChange={(v) => onChange({ pattern: v as HoloPattern })}
@@ -304,14 +308,14 @@ export function Sidebar({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="linear">Linear bands</SelectItem>
-                  <SelectItem value="radial">Radial burst</SelectItem>
-                  <SelectItem value="patches">Foil patches</SelectItem>
+                  <SelectItem value="linear">线性条带</SelectItem>
+                  <SelectItem value="radial">放射爆发</SelectItem>
+                  <SelectItem value="patches">箔面碎块</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs">Refractor overlay</Label>
+              <Label className="text-xs">折射叠层</Label>
               <Select
                 value={settings.overlay}
                 onValueChange={(v) => onChange({ overlay: v as HoloOverlay })}
@@ -320,15 +324,15 @@ export function Sidebar({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">None</SelectItem>
-                  <SelectItem value="triangles">Triangles</SelectItem>
-                  <SelectItem value="squares">Squares</SelectItem>
-                  <SelectItem value="stripes">Stripes</SelectItem>
+                  <SelectItem value="none">无</SelectItem>
+                  <SelectItem value="triangles">三角形</SelectItem>
+                  <SelectItem value="squares">方块</SelectItem>
+                  <SelectItem value="stripes">条纹</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <SliderRow
-              label="Intensity"
+              label="强度"
               value={settings.holoIntensity}
               min={0}
               max={1}
@@ -337,7 +341,7 @@ export function Sidebar({
               onChange={(v) => onChange({ holoIntensity: v })}
             />
             <SliderRow
-              label="Band frequency"
+              label="条带频率"
               value={settings.bands}
               min={1}
               max={20}
@@ -346,7 +350,7 @@ export function Sidebar({
               onChange={(v) => onChange({ bands: v })}
             />
             <SliderRow
-              label="Hue shift"
+              label="色相偏移"
               value={settings.hueShift}
               min={0}
               max={1}
@@ -355,7 +359,7 @@ export function Sidebar({
               onChange={(v) => onChange({ hueShift: v })}
             />
             <SliderRow
-              label="Grain / sparkle"
+              label="颗粒 / 闪光"
               value={settings.grain}
               min={0}
               max={1}
@@ -364,7 +368,7 @@ export function Sidebar({
               onChange={(v) => onChange({ grain: v })}
             />
             <SliderRow
-              label="Light X"
+              label="光源 X"
               value={settings.light.x}
               min={0}
               max={1}
@@ -375,7 +379,7 @@ export function Sidebar({
               }
             />
             <SliderRow
-              label="Light Y"
+              label="光源 Y"
               value={settings.light.y}
               min={0}
               max={1}
@@ -393,18 +397,18 @@ export function Sidebar({
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Layers
+                图层
               </h2>
               <Switch
                 checked={settings.layersOn}
                 onCheckedChange={(v) => onChange({ layersOn: v })}
-                aria-label="Separate colors into 3D layers"
+                aria-label="将颜色分离为 3D 图层"
               />
             </div>
             {settings.layersOn && (
               <>
                 <SliderRow
-                  label="Thickness"
+                  label="厚度"
                   value={settings.layerDepth}
                   min={0.002}
                   max={0.03}
@@ -413,7 +417,7 @@ export function Sidebar({
                   onChange={(v) => onChange({ layerDepth: v })}
                 />
                 <div className="space-y-2">
-                  {["Backing", "Kiss-cut", "Artwork"].map((name, i) => (
+                  {["衬底", "半切层", "图案"].map((name, i) => (
                     <div key={name} className="flex items-center gap-2">
                       <Label className="w-16 shrink-0 text-xs text-muted-foreground">
                         {name}
@@ -430,13 +434,13 @@ export function Sidebar({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="auto">Holo foil (auto)</SelectItem>
-                          <SelectItem value="gloss">Glossy</SelectItem>
-                          <SelectItem value="glitter">Glitter</SelectItem>
-                          <SelectItem value="chrome">Chrome</SelectItem>
-                          <SelectItem value="matte">Matte</SelectItem>
-                          <SelectItem value="prism">Prism facets</SelectItem>
-                          <SelectItem value="satin">Satin</SelectItem>
+                          <SelectItem value="auto">全息箔（自动）</SelectItem>
+                          <SelectItem value="gloss">亮面</SelectItem>
+                          <SelectItem value="glitter">闪粉</SelectItem>
+                          <SelectItem value="chrome">铬面</SelectItem>
+                          <SelectItem value="matte">哑光</SelectItem>
+                          <SelectItem value="prism">棱镜刻面</SelectItem>
+                          <SelectItem value="satin">缎面</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -451,13 +455,13 @@ export function Sidebar({
           {/* Peel */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Peel
+              揭起
             </h2>
             <div className="space-y-2">
-              <Label className="text-xs">Direction</Label>
+              <Label className="text-xs">方向</Label>
               <div
                 role="radiogroup"
-                aria-label="Peel direction"
+                aria-label="揭起方向"
                 className="mx-auto grid w-fit grid-cols-3 gap-1"
               >
                 {directionPad.map((d, i) =>
@@ -467,7 +471,7 @@ export function Sidebar({
                       type="button"
                       role="radio"
                       aria-checked={settings.peelDirection === d.value}
-                      aria-label={d.value.replace("-", " ")}
+                      aria-label={d.label}
                       onClick={() => onChange({ peelDirection: d.value })}
                       className={cn(
                         "flex size-9 items-center justify-center rounded-lg border text-sm transition-[color,background-color,border-color]",
@@ -491,7 +495,7 @@ export function Sidebar({
               </div>
             </div>
             <SliderRow
-              label="Peel amount"
+              label="揭起程度"
               value={settings.peelAmount}
               min={0}
               max={0.9}
@@ -500,7 +504,7 @@ export function Sidebar({
               onChange={(v) => onChange({ peelAmount: v })}
             />
             <SliderRow
-              label="Curl radius"
+              label="卷曲半径"
               value={settings.curl}
               min={0.02}
               max={0.25}
@@ -508,7 +512,7 @@ export function Sidebar({
               onChange={(v) => onChange({ curl: v })}
             />
             <SliderRow
-              label="Shadow"
+              label="阴影"
               value={settings.shadow}
               min={0}
               max={1}
@@ -523,10 +527,10 @@ export function Sidebar({
           {/* Scene & export */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Scene
+              场景
             </h2>
             <div className="space-y-2">
-              <Label className="text-xs">Background</Label>
+              <Label className="text-xs">背景</Label>
               <Select
                 value={settings.background}
                 onValueChange={(v) =>
@@ -539,9 +543,9 @@ export function Sidebar({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="transparent">Transparent</SelectItem>
-                  <SelectItem value="white">White</SelectItem>
-                  <SelectItem value="black">Black</SelectItem>
+                  <SelectItem value="transparent">透明</SelectItem>
+                  <SelectItem value="white">白色</SelectItem>
+                  <SelectItem value="black">黑色</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -552,7 +556,7 @@ export function Sidebar({
           {/* Settings */}
           <section className="space-y-3">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Settings
+              设置
             </h2>
             <input
               ref={settingsFileRef}
@@ -571,20 +575,20 @@ export function Sidebar({
                 size="sm"
                 className="flex-1"
                 onClick={onExportSettings}
-                title="Download the current sliders as a JSON file"
+                title="将当前参数下载为 JSON 文件"
               >
                 <FileDown aria-hidden />
-                Save
+                保存
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 className="flex-1"
                 onClick={() => settingsFileRef.current?.click()}
-                title="Load a saved settings JSON file"
+                title="加载已保存的设置 JSON 文件"
               >
                 <FileUp aria-hidden />
-                Import
+                导入
               </Button>
               <Button
                 variant="ghost"
@@ -593,7 +597,7 @@ export function Sidebar({
                 onClick={onReset}
               >
                 <RotateCcw aria-hidden />
-                Reset
+                重置
               </Button>
             </div>
           </section>

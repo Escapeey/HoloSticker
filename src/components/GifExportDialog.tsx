@@ -48,11 +48,8 @@ interface Props {
   initialFormat: AnimFormat
   /** The finished file, shown for a gesture-driven save. */
   result: AnimResult | null
-  /** Set when the file needs manual attachment to the X post. */
-  shareHint: "drag" | "paste" | null
   onClearResult: () => void
   onExport: (opts: AnimExportOpts) => void
-  onShare: (opts: AnimExportOpts) => void
 }
 
 export function GifExportDialog({
@@ -64,10 +61,8 @@ export function GifExportDialog({
   progress,
   initialFormat,
   result,
-  shareHint,
   onClearResult,
   onExport,
-  onShare,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const rendererRef = useRef<HoloRenderer | null>(null)
@@ -150,14 +145,14 @@ export function GifExportDialog({
         >
           <div className="mb-3 flex items-center justify-between">
             <Dialog.Title className="text-sm font-semibold">
-              Export animation
+              导出动画
             </Dialog.Title>
             <Dialog.Close asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                aria-label="Close"
+                aria-label="关闭"
               >
                 <X aria-hidden />
               </Button>
@@ -183,7 +178,7 @@ export function GifExportDialog({
               ) : (
                 <img
                   src={result.url}
-                  alt="Finished GIF preview"
+                  alt="GIF 成品预览"
                   className="size-full object-contain"
                 />
               )
@@ -194,7 +189,7 @@ export function GifExportDialog({
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label className="text-xs">Format</Label>
+              <Label className="text-xs">格式</Label>
               <Select
                 value={format}
                 onValueChange={(v) => {
@@ -207,12 +202,12 @@ export function GifExportDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="gif">GIF</SelectItem>
-                  <SelectItem value="video">MP4 video</SelectItem>
+                  <SelectItem value="video">MP4 视频</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Animation</Label>
+              <Label className="text-xs">动画</Label>
               <Select
                 value={anim}
                 onValueChange={(v) => {
@@ -224,13 +219,13 @@ export function GifExportDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="sweep">Holo sweep</SelectItem>
-                  <SelectItem value="peel">Peel off & restick</SelectItem>
+                  <SelectItem value="sweep">全息扫光</SelectItem>
+                  <SelectItem value="peel">揭起再贴合</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Background</Label>
+              <Label className="text-xs">背景</Label>
               <Select
                 value={effectiveBackground}
                 onValueChange={(v) => {
@@ -243,16 +238,16 @@ export function GifExportDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {format !== "video" && (
-                    <SelectItem value="transparent">Transparent</SelectItem>
+                    <SelectItem value="transparent">透明</SelectItem>
                   )}
-                  <SelectItem value="white">White</SelectItem>
-                  <SelectItem value="black">Black</SelectItem>
+                  <SelectItem value="white">白色</SelectItem>
+                  <SelectItem value="black">黑色</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs">Speed</Label>
+                <Label className="text-xs">速度</Label>
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {speed.toFixed(2)}×
                 </span>
@@ -276,11 +271,11 @@ export function GifExportDialog({
               <Button className="flex-1" asChild>
                 <a href={result.url} download={result.filename}>
                   <Clapperboard aria-hidden />
-                  Save {result.kind === "video" ? "video" : "GIF"}
+                  保存{result.kind === "video" ? "视频" : " GIF"}
                 </a>
               </Button>
               <Button variant="outline" onClick={onClearResult}>
-                Re-edit
+                重新编辑
               </Button>
             </div>
           ) : (
@@ -291,33 +286,9 @@ export function GifExportDialog({
             >
               <Clapperboard aria-hidden />
               {busy
-                ? `Encoding… ${progress}%`
-                : `Export ${format === "video" ? "video" : "GIF"}`}
+                ? `编码中… ${progress}%`
+                : `导出 ${format === "video" ? "视频" : "GIF"}`}
             </Button>
-          )}
-          <Button
-            variant="outline"
-            className="mt-2 w-full"
-            disabled={busy}
-            onClick={() => onShare(opts)}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="14"
-              height="14"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
-            </svg>
-            Share on X
-          </Button>
-          {shareHint && (
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              {shareHint === "paste"
-                ? "Copied - paste (\u2318V) into the post to attach it."
-                : "Save the file and drag it into the post to attach it."}
-            </p>
           )}
         </Dialog.Content>
       </Dialog.Portal>

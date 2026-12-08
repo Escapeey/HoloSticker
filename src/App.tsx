@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronDown, History, Moon, Sun } from "lucide-react"
+import { ChevronDown, Moon, Sun } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -10,14 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ChangelogDialog } from "@/components/ChangelogDialog"
 import { ComponentExportDialog } from "@/components/ComponentExportDialog"
 import {
   GifExportDialog,
   type AnimExportOpts,
   type AnimResult,
 } from "@/components/GifExportDialog"
-import { currentVersion } from "@/lib/changelog"
 import { Sidebar } from "@/components/Sidebar"
 import { StickerCanvas } from "@/components/StickerCanvas"
 import { loadImageFile } from "@/lib/load-image"
@@ -35,10 +33,6 @@ export default function App() {
   const [gifDialogOpen, setGifDialogOpen] = useState(false)
   const [gifResult, setGifResult] = useState<AnimResult | null>(null)
   const [gifFormat, setGifFormat] = useState<"gif" | "video">("gif")
-  const [gifShareHint, setGifShareHint] = useState<"drag" | "paste" | null>(
-    null,
-  )
-  const [changelogOpen, setChangelogOpen] = useState(false)
   const [componentDialogOpen, setComponentDialogOpen] = useState(false)
   const [tiltLocked, setTiltLocked] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -95,7 +89,7 @@ export default function App() {
       setImgAspect(loaded.aspect)
       setImageName(loaded.name)
     } catch {
-      alert("Could not load that file. Try an SVG, PNG, JPG, or WebP.")
+      alert("无法加载该文件，请尝试 SVG、PNG、JPG 或 WebP 格式。")
     }
   }, [])
 
@@ -221,72 +215,6 @@ export default function App() {
     setComponentDialogOpen(true)
   }, [image, settings, imageName])
 
-  const handleShareAnim = useCallback(
-    async (opts: AnimExportOpts) => {
-      const text =
-        "Just made a holographic sticker with Holosticker \u2728 by @jalcowastaken"
-      const url = "https://holosticker.dev"
-      const isMobile =
-        /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches)
-      if (image) {
-        setExporting(true)
-        try {
-          // reuse the already-encoded file when one is showing
-          const result =
-            gifResult && gifResult.kind === opts.format
-              ? gifResult
-              : await encodeAnim(opts)
-          if (result && result !== gifResult) {
-            setGifResult((prev) => {
-              if (prev) URL.revokeObjectURL(prev.url)
-              return result
-            })
-          }
-          if (result && isMobile) {
-            // mobile share sheets can hand the file straight to the X app
-            const blob = await (await fetch(result.url)).blob()
-            const file = new File([blob], result.filename, {
-              type: result.kind === "gif" ? "image/gif" : "video/mp4",
-            })
-            if (navigator.canShare?.({ files: [file] })) {
-              await navigator.share({ files: [file], text: `${text} ${url}` })
-              return
-            }
-          }
-          // desktop: X's web intent cannot carry media and the macOS share
-          // sheet has no X target. Try the clipboard (the composer accepts
-          // pasted images), otherwise hint to drag the saved file in.
-          let hint: "drag" | "paste" = "drag"
-          if (result) {
-            try {
-              const blob = await (await fetch(result.url)).blob()
-              await navigator.clipboard.write([
-                new ClipboardItem({ [blob.type]: blob }),
-              ])
-              hint = "paste"
-            } catch {
-              // clipboard cannot carry this type; drag it is
-            }
-          }
-          setGifShareHint(hint)
-        } catch (err) {
-          console.warn("[share] failed", err)
-          // fall through to the plain intent
-        } finally {
-          setExporting(false)
-          setGifProgress(null)
-        }
-      }
-      window.open(
-        `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&related=jalcowastaken`,
-        "_blank",
-        "noopener",
-      )
-    },
-    [image, gifResult, encodeAnim],
-  )
-
   const handleExportGLB = useCallback(async () => {
     const renderer = rendererRef.current
     if (!renderer) return
@@ -316,7 +244,7 @@ export default function App() {
       }
       setSettings({ ...defaultSettings, ...patchObj })
     } catch {
-      alert("Could not read that settings file.")
+      alert("无法读取该设置文件。")
     }
   }, [])
 
@@ -357,20 +285,11 @@ export default function App() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            title="Toggle dark mode (D)"
+            aria-label={dark ? "切换到浅色模式" : "切换到深色模式"}
+            title="切换深色模式（D）"
             onClick={() => setDark((d) => !d)}
           >
             {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-            onClick={() => setChangelogOpen(true)}
-          >
-            <History aria-hidden />
-            v{currentVersion}
           </Button>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
@@ -378,7 +297,7 @@ export default function App() {
             value={String(settings.exportSize)}
             onValueChange={(v) => patch({ exportSize: Number(v) })}
           >
-            <SelectTrigger aria-label="Export size">
+            <SelectTrigger aria-label="导出尺寸">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -402,8 +321,8 @@ export default function App() {
                   {gifProgress !== null
                     ? `GIF ${gifProgress}%`
                     : exporting
-                      ? "Exporting…"
-                      : "Export"}
+                      ? "导出中…"
+                      : "导出"}
                   <ChevronDown className="opacity-60" aria-hidden />
                 </Button>
               </DropdownMenu.Trigger>
@@ -424,7 +343,7 @@ export default function App() {
                       <path d="M13 3H6.75C5.23122 3 4 4.23122 4 5.75V12H20V10H15.75C14.2312 10 13 8.76878 13 7.25V3Z" />
                       <path d="M19.9803 8.5C19.9072 7.89165 19.6322 7.32159 19.1945 6.88388L16.1161 3.80546C15.6784 3.36775 15.1083 3.09283 14.5 3.01967V7.25C14.5 7.94036 15.0596 8.5 15.75 8.5H19.9803Z" />
                     </svg>
-                    PNG image
+                    PNG 图片
                     <span className="ml-auto text-xs text-muted-foreground">
                       {settings.exportSize}px
                     </span>
@@ -439,9 +358,9 @@ export default function App() {
                     <svg viewBox="0 0 24 24" fill="currentColor" className="size-4 text-muted-foreground" aria-hidden="true">
                       <path fillRule="evenodd" clipRule="evenodd" d="M2 6.75C2 5.23122 3.23122 4 4.75 4H19.25C20.7688 4 22 5.23122 22 6.75V17.25C22 18.7688 20.7688 20 19.25 20H4.75C3.23122 20 2 18.7688 2 17.25V6.75ZM5.75 12.3676C5.75 14.0113 6.70955 15 8.34036 15C9.79045 15 10.7672 14.138 10.7672 12.8662V12.5155C10.7672 11.9789 10.5176 11.738 9.94966 11.738H8.89544C8.51678 11.738 8.31454 11.9113 8.31454 12.2282C8.31454 12.5493 8.52108 12.7268 8.89544 12.7268H9.4247V12.9718C9.4247 13.5 9.01162 13.8549 8.3963 13.8549C7.60456 13.8549 7.16997 13.3268 7.16997 12.3634V11.6662C7.16997 10.6901 7.59596 10.1789 8.40921 10.1789C8.95193 10.1789 9.27253 10.4939 9.61231 10.8279L9.63554 10.8507C9.76033 10.9732 9.88941 11.0282 10.0572 11.0282C10.3972 11.0282 10.6338 10.8 10.6338 10.4662C10.6338 10.1324 10.3799 9.76901 9.99268 9.49437C9.56239 9.17746 8.97289 9 8.30594 9C6.72246 9 5.75 10.0014 5.75 11.5986V12.3676ZM12.3894 14.9155C12.8412 14.9155 13.0951 14.6451 13.0951 14.1634V9.81549C13.0951 9.33803 12.8369 9.06338 12.3808 9.06338C11.9247 9.06338 11.6708 9.3338 11.6708 9.81549V14.1634C11.6708 14.6408 11.9333 14.9155 12.3894 14.9155ZM15.6596 14.1634C15.6596 14.6451 15.4101 14.9155 14.9626 14.9155C14.5022 14.9155 14.2354 14.6366 14.2354 14.1634V9.90423C14.2354 9.38873 14.5237 9.10563 15.0572 9.10563H17.6863C18.0133 9.10563 18.25 9.34225 18.25 9.67183C18.25 9.99718 18.0133 10.2254 17.6863 10.2254H15.6596V11.6113H17.4669C17.8068 11.6113 18.0306 11.831 18.0306 12.1563C18.0306 12.4817 17.8025 12.7014 17.4669 12.7014H15.6596V14.1634Z" />
                     </svg>
-                    GIF animation
+                    GIF 动画
                     <span className="ml-auto text-xs text-muted-foreground">
-                      loop
+                      循环
                     </span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
@@ -454,9 +373,9 @@ export default function App() {
                     <svg viewBox="0 0 24 24" fill="currentColor" className="size-4 text-muted-foreground" aria-hidden="true">
                       <path fillRule="evenodd" clipRule="evenodd" d="M2 6.75C2 5.23122 3.23122 4 4.75 4H19.25C20.7688 4 22 5.23122 22 6.75V17.25C22 18.7688 20.7688 20 19.25 20H4.75C3.23122 20 2 18.7688 2 17.25V6.75ZM10.5 8.75C10.0858 8.75 9.75 9.08579 9.75 9.5V14.5C9.75 14.9142 10.0858 15.25 10.5 15.25C10.6321 15.25 10.762 15.2151 10.8763 15.1489L15.1263 12.6489C15.3555 12.5148 15.5 12.2683 15.5 12C15.5 11.7317 15.3555 11.4852 15.1263 11.3511L10.8763 8.85114C10.762 8.78486 10.6321 8.75 10.5 8.75Z" />
                     </svg>
-                    MP4 video
+                    MP4 视频
                     <span className="ml-auto text-xs text-muted-foreground">
-                      loop
+                      循环
                     </span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
@@ -474,7 +393,7 @@ export default function App() {
                       <path d="M19.4873 8.42663C18.8039 7.74321 17.6958 7.74321 17.0124 8.42663L14.6766 10.7624C13.9932 11.4458 13.9932 12.5539 14.6766 13.2373L17.0124 15.5731C17.6958 16.2565 18.8039 16.2565 19.4873 15.5731L21.8231 13.2373C22.5065 12.5539 22.5065 11.4458 21.8231 10.7624L19.4873 8.42663Z" />
                       <path d="M13.2373 14.6766C12.5539 13.9932 11.4458 13.9932 10.7624 14.6766L8.42663 17.0124C7.74321 17.6958 7.74321 18.8039 8.42663 19.4873L10.7624 21.8231C11.4458 22.5065 12.5539 22.5065 13.2373 21.8231L15.5731 19.4873C16.2565 18.8039 16.2565 17.6958 15.5731 17.0124L13.2373 14.6766Z" />
                     </svg>
-                    Component
+                    React 组件
                     <span className="ml-auto text-xs text-muted-foreground">
                       .tsx
                     </span>
@@ -488,7 +407,7 @@ export default function App() {
                       <path d="M21.627 15.9699C21.627 16.9524 21.1028 17.8603 20.2519 18.3515L13.5 22.2496C13.1667 22.4421 12.75 22.2015 12.75 21.8166V12.7213C12.75 12.5427 12.8453 12.3776 13 12.2883L20.877 7.74064C21.2103 7.5482 21.627 7.78876 21.627 8.17366V15.9699Z" />
                       <path d="M20.1261 5.57581C20.4594 5.76826 20.4594 6.24936 20.1261 6.44181L12.25 10.9895C12.0953 11.0788 11.9047 11.0788 11.75 10.9895L3.87307 6.44183C3.53973 6.24938 3.53973 5.76825 3.87307 5.5758L10.6249 1.67768C11.4758 1.18644 12.5242 1.18646 13.375 1.67775L20.1261 5.57581Z" />
                     </svg>
-                    GLB 3D model
+                    GLB 3D 模型
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -503,7 +422,7 @@ export default function App() {
           }
         >
           <p className="text-sm font-medium text-muted-foreground">
-            Drop artwork to upload
+            松开以上传图案
           </p>
         </div>
         <div className="min-h-0 flex-1">
@@ -521,78 +440,9 @@ export default function App() {
           className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
         >
           <Kbd>L</Kbd>
-          {tiltLocked ? "Rotation locked" : "Lock rotation"}
+          {tiltLocked ? "已锁定旋转" : "锁定旋转"}
         </button>
-        {/* handwritten "follow me on x" note + arrow pointing at the pill */}
-        {/* handwritten note; the arrow tip lands on the X icon in the pill */}
-        <a
-          href="https://x.com/jalcowastaken"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Follow jalcowastaken on X"
-          className="group absolute bottom-16 right-[5.5rem] hidden flex-col items-end select-none text-orange-500 transition-colors hover:text-orange-700 md:flex"
-        >
-          <span
-            className="block -rotate-6 pr-8 text-lg transition-transform group-hover:-rotate-3 group-hover:scale-105"
-            style={{
-              fontFamily: '"Bradley Hand", "Segoe Script", "Comic Sans MS", cursive',
-            }}
-          >
-            follow me on x
-          </span>
-          <svg
-            viewBox="0 0 48 40"
-            width="48"
-            height="40"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="-mr-4 transition-transform group-hover:translate-y-0.5"
-          >
-            <path d="M6 4c18 4 32 14 36 30" />
-            <path d="M35 28l7 7 3-10" />
-          </svg>
-        </a>
-        <div className="absolute right-4 bottom-4 flex items-center gap-0.5 rounded-full border bg-background/80 p-1 shadow-sm backdrop-blur">
-          <a
-            href="https://x.com/jalcowastaken"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Follow jalcowastaken on X"
-            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
-            </svg>
-          </a>
-          <a
-            href="https://github.com/jal-co/holosticker"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="View source on GitHub"
-            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              width="18"
-              height="18"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-            </svg>
-          </a>
-        </div>
       </main>
-      <ChangelogDialog open={changelogOpen} onOpenChange={setChangelogOpen} />
       <ComponentExportDialog
         open={componentDialogOpen}
         onOpenChange={setComponentDialogOpen}
@@ -603,7 +453,6 @@ export default function App() {
           if (!exporting && gifProgress === null) {
             setGifDialogOpen(o)
             if (!o) {
-              setGifShareHint(null)
               setGifResult((prev) => {
                 if (prev) URL.revokeObjectURL(prev.url)
                 return null
@@ -617,16 +466,13 @@ export default function App() {
         progress={gifProgress}
         initialFormat={gifFormat}
         result={gifResult}
-        shareHint={gifShareHint}
         onClearResult={() => {
-          setGifShareHint(null)
           setGifResult((prev) => {
             if (prev) URL.revokeObjectURL(prev.url)
             return null
           })
         }}
         onExport={(opts) => void handleExportAnim(opts)}
-        onShare={(opts) => void handleShareAnim(opts)}
       />
     </div>
   )
