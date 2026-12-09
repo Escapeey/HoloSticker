@@ -463,12 +463,12 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-09 09:56–10:04 用户要求「按照 PerlerBeads 的方法，配置一个返回主页的按钮」：查看 PerlerBeads v0.3.3（commit `59909fd`）的做法——`.brand` 内名牌左侧 `<a class="home-link" href="../" aria-label="返回主页">` + lucide 房子 SVG，样式镜像主题切换按钮；App.tsx 顶栏 `h1` 外包 `flex items-center gap-2.5`，新增 `<a href="../" title="返回主页（工具导航）" aria-label="返回主页">` + lucide `House` 图标，className 与主题切换按钮一致（32×32 拟物凸起 / 按下凹陷 / 悬停杏色）；`tsc -b` + `vite build` + lint 通过（仅既有警告）；headless Chrome 158 断言：`href` 解析到子路径父级、32×32 位于名牌左侧间距 10px、浅色 / 深色截图正常；版本号 → 0.12.0、README 同步、撰写变更文档 v0-12-0.md；
-  - 2026-12-09 10:06 feat 提交（含变更文档 v0-12-0.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+  - 2026-12-09 10:05 feat 提交（含变更文档 v0-12-0.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
 - **回溯点文档**：`docs/archive/version/v0-12-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-09 10:06 | feat: 左上角新增「返回主页」图标按钮（v0.12.0） |
-- **版本 commit 位置总结**：v0.12.0 = feat commit `PENDING` + 本 hash 回填 commit；tag `v0.12.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.0` 可定位。
+  | `d40a537` | 2026-12-09 10:05 | feat: 左上角新增「返回主页」图标按钮（v0.12.0） |
+- **版本 commit 位置总结**：v0.12.0 = feat commit `d40a537` + 本 hash 回填 commit；tag `v0.12.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.0` 可定位。
 - **关键决策**：照搬 PerlerBeads v0.3.3 的技术路线——相对 `../` 链接（子路径安全、不硬编码域名）、图标按钮镜像主题切换按钮的拟物样式、放在左上角名牌左侧；新增面向用户的入口按规范走中版本 0.12.0；本地 dev / 根路径托管时 `../` 退化到自身或父目录，与 PerlerBeads 一致，按可接受处理。
