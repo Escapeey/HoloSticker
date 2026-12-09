@@ -475,16 +475,18 @@
 
 ---
 
-## v0.12.1 — 标题与页脚署名文案调整
+## v0.12.1 — 标题、页脚署名与标签页图标调整
 
 - **时间点**（UTC+8）：
-  - 2026-12-09 10:27–10:29 用户要求「把右下角的开发者名称改为 Veyr，把浏览器标签页标题改为 全息贴纸生成器·HoloSticker，把页面的标题也改为全息贴纸生成器」：App.tsx 页脚 `<span>开发者:d00944037</span>` → `开发者:Veyr`、顶栏名牌「镭射贴纸生成器」→「全息贴纸生成器」；index.html `<title>` 与 `og:title` → `全息贴纸生成器·HoloSticker`；`tsc -b` + `vite build` + lint 通过（仅既有警告），旧文案检索无残留；版本号 → 0.12.1、撰写变更文档 v0-12-1.md；
-  - 2026-12-09 10:30 feat 提交（含变更文档 v0-12-1.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+  - 2026-12-09 10:27–10:29 用户要求「把右下角的开发者名称改为 Veyr，把浏览器标签页标题改为 全息贴纸生成器·HoloSticker，把页面的标题也改为全息贴纸生成器」：App.tsx 页脚 `<span>开发者:d00944037</span>` → `开发者:Veyr`、顶栏名牌「镭射贴纸生成器」→「全息贴纸生成器」；index.html `<title>` 与 `og:title` → `全息贴纸生成器·HoloSticker`；`tsc -b` + `vite build` + lint 通过（仅既有警告），旧文案检索无残留；版本号 → 0.12.1、撰写变更文档 v0-12-1.md；10:30 feat 提交 `7e201ce`；
+  - 2026-12-09 10:31 用户追加「把标签页的图标删掉，还原为默认的」：index.html 删除两条 `<link rel="icon">`（`/favicon.png`、`/icon-192.png`），浏览器回落到默认图标；`apple-touch-icon` 与 `public/` 下图标文件保留；同步更新变更文档与本条目；构建复验通过；10:32 feat 提交；
+  - 2026-12-09 10:32 回填本日志，docs 提交并打 tag（未推送，待用户决定）。
 - **回溯点文档**：`docs/archive/version/v0-12-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-09 10:30 | feat: 标题改为「全息贴纸生成器·HoloSticker」，页脚开发者改为 Veyr（v0.12.1） |
-- **版本 commit 位置总结**：v0.12.1 = feat commit `PENDING` + 本 hash 回填 commit；tag `v0.12.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.1` 可定位。
-- **关键决策**：页脚保留「开发者:」前缀仅换名称；`og:title` 随 `<title>` 同步（初始要求外，避免分享卡片标题不一致）；`description` / `og:description`、README 首句与根站点导航页副本未改（用户未要求）；界面文案调整走 patch。
+  | `7e201ce` | 2026-12-09 10:30 | feat: 标题改为「全息贴纸生成器·HoloSticker」，页脚开发者改为 Veyr（v0.12.1） |
+  | `PENDING` | 2026-12-09 10:32 | feat: 移除标签页图标，恢复浏览器默认图标（v0.12.1） |
+- **版本 commit 位置总结**：v0.12.1 = feat commit `7e201ce` + feat commit `PENDING` + 本 hash 回填 commit；tag `v0.12.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.1` 可定位。
+- **关键决策**：页脚保留「开发者:」前缀仅换名称；`og:title` 随 `<title>` 同步（初始要求外，避免分享卡片标题不一致）；标签页图标按「还原为默认」只删 `index.html` 的两条 `<link rel="icon">`，`apple-touch-icon`（iOS 主屏图标）与 `public/` 下图标文件保留；`description` / `og:description`、README 首句与根站点导航页副本未改（用户未要求）；两项要求同属尚未封版的 v0.12.1，合并为一个版本；界面文案 / 图标调整走 patch。
