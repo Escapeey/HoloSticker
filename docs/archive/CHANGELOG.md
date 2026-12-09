@@ -425,3 +425,19 @@
   | `0f30042` | 2026-12-09 09:23 | docs: v0.11.0 变更文档与开发者日志（回填 chore commit 信息） |
 - **版本 commit 位置总结**：v0.11.0 = chore commit `52f148b` + docs commit `0f30042` + 本 hash 回填 commit；tag `v0.11.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.0` 可定位。
 - **关键决策**：新增部署流水线属工程能力而非缺陷修复，按规范走中版本 0.11.0；base 仅在 Pages 构建以 `--base=/HoloSticker/` 传参，`vite.config.ts` 保持默认 `/`，使本地 dev 与局域网 nginx 根路径托管（8081）不受影响；`paths-ignore`（`docs/**`、`**.md`）让回填日志等 docs-only 推送不触发重发，代价是 `package.json` 版本号提交会触发一次重新部署（站点仅版本徽章变化）；根站点导航页不属本工程构建产物，以副本形式纳入 `docs/deploy/` 便于回溯；上一会话对话未保留，变更文档的「改动原因 / 初始方案」按代码与核验结果还原并在文档中标注。
+
+---
+
+## v0.11.1 — README 精简（移除上游相关信息与当前工程版本介绍）
+
+- **时间点**（UTC+8）：
+  - 2026-12-09 09:32–09:35 用户要求 README 不出现借鉴的 git 项目相关信息、且不出现大段当前工程版本介绍：重写 README——删除「本地复刻工程」说明、「基线来源」「当前工程版本」「逆向分析报告」条目与「以下为上游 README 原文」整段（徽章、holosticker.dev 链接、赞助链接、Vercel 部署说明），保留开发规范 / 本地运行 / 部署并补全常用命令，新增中文「功能 / 技术栈」小节（按当前代码核对）；全文检索 `jal-co`、`holosticker.dev`、`上游`、`复刻`、`基线`、`Vercel`、`sponsor`、`当前工程版本` 均无命中；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.11.1、撰写变更文档 v0-11-1.md；
+  - 2026-12-09 09:35 docs 提交（含变更文档 v0-11-1.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-11-1.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-09 09:35 | docs: README 精简——移除上游相关信息与当前工程版本介绍（v0.11.1） |
+- **版本 commit 位置总结**：v0.11.1 = docs commit `PENDING` + 本 hash 回填 commit；tag `v0.11.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.1` 可定位。
+- **关键决策**：README 只保留本工程自身信息（功能、运行、技术栈、部署、开发规范），不再含出处声明；`LICENSE`、`CLAUDE.md`、`docs/reverse-engineering.md`、根 `CHANGELOG.md` 等上游相关文件本次不动，仅 README 不再引用；功能清单为初始方案外的补充（上游 Features 原文删除后 README 只剩条目），按当前代码核对后用中文重写；文档类改动走 patch。
