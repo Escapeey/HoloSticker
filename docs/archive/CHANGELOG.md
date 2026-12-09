@@ -405,3 +405,23 @@
   | `58eb324` | 2026-12-08 17:31 | docs: v0.10.6 开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.10.6 = fix commit `45627dd` + docs commit `58eb324` + 本 hash 回填 commit；tag `v0.10.6` 打在版本最后一个 commit（回填 commit）上，`git show v0.10.6` 可定位。
 - **关键决策**：统一 object-top 无法兼顾个别素材构图——改为数据驱动的单预设取景覆盖（thumbClass 任意值类），默认仍顶部对齐；百分比按源图像素坐标推算（方形窗口高 1152、纵向溢出 912、窗口顶 = p×912），千问 30% 使头部进入其他预设的 3%–20% 区间，哈基米 65% 使猫主体充满方框；只改预览取景不动素材（缩略图与载入贴纸共用 PNG，object-position 不影响载入结果）；用 `??` 取默认避免 object-position 类冲突；UI 显示修正走 patch。
+
+---
+
+## v0.11.0 — GitHub Pages 自动部署工作流
+
+- **时间点**（UTC+8）：
+  - 2026-12-08 17:44–17:49 新增 `.github/workflows/pages.yml`（push `main` → `npm ci` → `npm run build -- --base=/HoloSticker/` → 发布 GitHub Pages；`paths-ignore` 跳过 docs-only 推送），chore 提交 `52f148b`；
+  - 2026-12-08 17:53 推送 main 至 origin，触发 Deploy Pages run 48034014819，build / deploy 均 success；线上 https://escapeey.cn/HoloSticker/ HTTP 200、资源路径为 `/HoloSticker/assets/...`；
+  - 2026-12-08 17:55 根站点导航页副本存入 `docs/deploy/site-root-index.html`（与 https://escapeey.cn/ 线上内容一致）；
+  - 2026-12-09 09:19–09:23 补齐治理收尾：`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；核验 Actions 运行与线上站点；版本号 → 0.11.0、README 同步、撰写变更文档 v0-11-0.md；
+  - 2026-12-09 09:23 docs 提交（含 `docs/deploy/site-root-index.html`）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.11.0 至 origin。
+- **回溯点文档**：`docs/archive/version/v0-11-0.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `52f148b` | 2026-12-08 17:49:40 | chore: 新增 GitHub Pages 部署工作流（Actions 构建发布，base 仅 Pages 构建传参） |
+  | `PENDING` | 2026-12-09 09:23 | docs: v0.11.0 变更文档与开发者日志（回填 chore commit 信息） |
+- **版本 commit 位置总结**：v0.11.0 = chore commit `52f148b` + docs commit `PENDING` + 本 hash 回填 commit；tag `v0.11.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.0` 可定位。
+- **关键决策**：新增部署流水线属工程能力而非缺陷修复，按规范走中版本 0.11.0；base 仅在 Pages 构建以 `--base=/HoloSticker/` 传参，`vite.config.ts` 保持默认 `/`，使本地 dev 与局域网 nginx 根路径托管（8081）不受影响；`paths-ignore`（`docs/**`、`**.md`）让回填日志等 docs-only 推送不触发重发，代价是 `package.json` 版本号提交会触发一次重新部署（站点仅版本徽章变化）；根站点导航页不属本工程构建产物，以副本形式纳入 `docs/deploy/` 便于回溯；上一会话对话未保留，变更文档的「改动原因 / 初始方案」按代码与核验结果还原并在文档中标注。
