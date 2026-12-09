@@ -187,7 +187,7 @@ export default function App() {
             <House className="size-4" aria-hidden />
           </a>
           <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
-            镭射贴纸生成器
+            全息贴纸生成器
           </h1>
         </div>
         <div className="flex items-center gap-2.5">
@@ -356,7 +356,7 @@ export default function App() {
       {/* footer: name + version left, developer right */}
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
         <span>HoloSticker v{pkg.version}</span>
-        <span>开发者:d00944037</span>
+        <span>开发者:Veyr</span>
       </footer>
       <GifExportDialog
         open={gifDialogOpen}
