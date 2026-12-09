@@ -538,6 +538,6 @@
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-09 17:21 | feat: 新增全屏预览按钮，手机可用（v0.13.0） |
-- **版本 commit 位置总结**：v0.13.0 = feat commit `PENDING` + 本 hash 回填 commit；tag `v0.13.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.0` 可定位。
+  | `2363ac1` | 2026-12-09 17:21 | feat: 新增全屏预览按钮，手机可用（v0.13.0） |
+- **版本 commit 位置总结**：v0.13.0 = feat commit `2363ac1` + 本 hash 回填 commit；tag `v0.13.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.0` 可定位。
 - **关键决策**：全屏范围按用户选择定为「只全屏贴纸预览」而非整页；用「原生 API + 页面内铺满」双轨保证 iPhone Safari 也有全屏体验；状态先行、API 失败静默回退，避免半进状态；窄屏隐藏版本徽章而不是缩小名牌或换行；触屏提示只在全屏下切换，常规模式不动；新增面向用户的能力走中版本。
