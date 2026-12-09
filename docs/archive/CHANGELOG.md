@@ -522,6 +522,6 @@
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-09 17:00 | fix: 移动端单列布局修复——侧栏与输出区不再相互重叠（v0.12.3） |
-- **版本 commit 位置总结**：v0.12.3 = fix commit `PENDING` + 本 hash 回填 commit；tag `v0.12.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.3` 可定位。
+  | `0423542` | 2026-12-09 17:00 | fix: 移动端单列布局修复——侧栏与输出区不再相互重叠（v0.12.3） |
+- **版本 commit 位置总结**：v0.12.3 = fix commit `0423542` + 本 hash 回填 commit；tag `v0.12.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.3` 可定位。
 - **关键决策**：根因是 900px 以下 `main` 为定高 flex 列、子项默认收缩而侧栏无裁剪——用 `shrink-0` 让移动端按内容自然高度排布、由 `main` 整体滚动；画布在移动端给确定高度以切断 canvas 尺寸回授；≥900px 的 grid 布局完全不动；缺陷修复走 patch。
