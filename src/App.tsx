@@ -220,7 +220,7 @@ export default function App() {
           onRemove={handleRemoveImage}
           onReset={() => setSettings(defaultSettings)}
         />
-        <section className="flex min-h-0 flex-col gap-3">
+        <section className="flex min-h-0 shrink-0 flex-col gap-3">
           {/* output head: live status pills left, export actions right */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -313,7 +313,7 @@ export default function App() {
           {/* canvas well: 1px border + rounded corners, pressed latex frame
               painted by StickerCanvas above the canvas */}
           <div
-            className="relative min-h-[420px] flex-1 overflow-hidden rounded-lg border border-border min-[900px]:min-h-[320px]"
+            className="relative h-[420px] overflow-hidden rounded-lg border border-border min-[900px]:h-auto min-[900px]:min-h-[320px] min-[900px]:flex-1"
             onDragOver={(e) => {
               e.preventDefault()
               setDragging(true)

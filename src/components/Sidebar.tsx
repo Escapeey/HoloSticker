@@ -176,7 +176,7 @@ export function Sidebar({
   // panel-card column, same chrome as PerlerBeads .controls/.panel:
   // raised soft cards with 16px gap, native slim scrollbar on desktop
   return (
-    <aside className="flex min-h-0 w-full flex-col gap-4 min-[900px]:overflow-y-auto min-[900px]:pr-0.5">
+    <aside className="flex min-h-0 w-full shrink-0 flex-col gap-4 min-[900px]:overflow-y-auto min-[900px]:pr-0.5">
       <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
         <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
           ① 质感
