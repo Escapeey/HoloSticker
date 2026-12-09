@@ -422,6 +422,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `52f148b` | 2026-12-08 17:49:40 | chore: 新增 GitHub Pages 部署工作流（Actions 构建发布，base 仅 Pages 构建传参） |
-  | `PENDING` | 2026-12-09 09:23 | docs: v0.11.0 变更文档与开发者日志（回填 chore commit 信息） |
-- **版本 commit 位置总结**：v0.11.0 = chore commit `52f148b` + docs commit `PENDING` + 本 hash 回填 commit；tag `v0.11.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.0` 可定位。
+  | `0f30042` | 2026-12-09 09:23 | docs: v0.11.0 变更文档与开发者日志（回填 chore commit 信息） |
+- **版本 commit 位置总结**：v0.11.0 = chore commit `52f148b` + docs commit `0f30042` + 本 hash 回填 commit；tag `v0.11.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.0` 可定位。
 - **关键决策**：新增部署流水线属工程能力而非缺陷修复，按规范走中版本 0.11.0；base 仅在 Pages 构建以 `--base=/HoloSticker/` 传参，`vite.config.ts` 保持默认 `/`，使本地 dev 与局域网 nginx 根路径托管（8081）不受影响；`paths-ignore`（`docs/**`、`**.md`）让回填日志等 docs-only 推送不触发重发，代价是 `package.json` 版本号提交会触发一次重新部署（站点仅版本徽章变化）；根站点导航页不属本工程构建产物，以副本形式纳入 `docs/deploy/` 便于回溯；上一会话对话未保留，变更文档的「改动原因 / 初始方案」按代码与核验结果还原并在文档中标注。
