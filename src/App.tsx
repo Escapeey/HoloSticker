@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronDown, Moon, Sun } from "lucide-react"
+import { ChevronDown, House, Moon, Sun } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import {
@@ -172,12 +172,24 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-      {/* top bar, same chrome as PerlerBeads: brand nameplate left,
+      {/* top bar, same chrome as PerlerBeads: home link + brand nameplate left,
           theme toggle + version badge right, 1px bottom border */}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-2.5 shadow-neu-line">
-        <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
-          镭射贴纸生成器
-        </h1>
+        <div className="flex items-center gap-2.5">
+          {/* back to the tools landing page; relative "../" stays subpath-safe
+              (/HoloSticker/ -> site root), no hardcoded domain */}
+          <a
+            href="../"
+            title="返回主页（工具导航）"
+            aria-label="返回主页"
+            className="flex size-8 items-center justify-center rounded-md bg-background neu-surface text-muted-foreground shadow-neu-raised-sm transition-[color,box-shadow] hover:text-apricot active:shadow-neu-pressed-sm"
+          >
+            <House className="size-4" aria-hidden />
+          </a>
+          <h1 className="rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-neu-raised-sm">
+            镭射贴纸生成器
+          </h1>
+        </div>
         <div className="flex items-center gap-2.5">
           <button
             type="button"
