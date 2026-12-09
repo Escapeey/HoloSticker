@@ -487,6 +487,6 @@
   | commit | 时间 | message |
   | --- | --- | --- |
   | `7e201ce` | 2026-12-09 10:30 | feat: 标题改为「全息贴纸生成器·HoloSticker」，页脚开发者改为 Veyr（v0.12.1） |
-  | `PENDING` | 2026-12-09 10:32 | feat: 移除标签页图标，恢复浏览器默认图标（v0.12.1） |
-- **版本 commit 位置总结**：v0.12.1 = feat commit `7e201ce` + feat commit `PENDING` + 本 hash 回填 commit；tag `v0.12.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.1` 可定位。
+  | `5f787f3` | 2026-12-09 10:32 | feat: 移除标签页图标，恢复浏览器默认图标（v0.12.1） |
+- **版本 commit 位置总结**：v0.12.1 = feat commit `7e201ce` + feat commit `5f787f3` + 本 hash 回填 commit；tag `v0.12.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.1` 可定位。
 - **关键决策**：页脚保留「开发者:」前缀仅换名称；`og:title` 随 `<title>` 同步（初始要求外，避免分享卡片标题不一致）；标签页图标按「还原为默认」只删 `index.html` 的两条 `<link rel="icon">`，`apple-touch-icon`（iOS 主屏图标）与 `public/` 下图标文件保留；`description` / `og:description`、README 首句与根站点导航页副本未改（用户未要求）；两项要求同属尚未封版的 v0.12.1，合并为一个版本；界面文案 / 图标调整走 patch。
