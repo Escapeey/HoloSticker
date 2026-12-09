@@ -453,6 +453,6 @@
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-09 09:47 | docs: 全项目文档清理——移除外部项目相关说明性信息（v0.11.2） |
-- **版本 commit 位置总结**：v0.11.2 = docs commit `PENDING` + 本 hash 回填 commit；tag `v0.11.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.2` 可定位。
+  | `143f39d` | 2026-12-09 09:47 | docs: 全项目文档清理——移除外部项目相关说明性信息（v0.11.2） |
+- **版本 commit 位置总结**：v0.11.2 = docs commit `143f39d` + 本 hash 回填 commit；tag `v0.11.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.2` 可定位。
 - **关键决策**：「说明性信息」按字面限定为文档与说明文字：`LICENSE`（法律文件）保留；`.changeset/`、`ci.yml`、`release.yml`、`.github/demo.gif` 为功能性文件且不含外部项目说明，本次不动；应用源码与构建配置经检索无外部项目信息，未改动；归档文档中的外部项目表述统一改写为「第三方 / 外部项目 / 外部站点」等中性措辞，3 条 commit message 引文同步脱敏（git 历史保留原文，清除需重写历史，未做）。
