@@ -2,44 +2,43 @@
 
 按版本号记录每次改动的时间点、回溯点文档路径、git commit 信息。
 规范见 `CLAUDE.md`；各版本回溯点详情见 `docs/archive/version/`。
-注意：本文件是**本工程治理日志**，与应用内 “What's new” 解析的根目录 `CHANGELOG.md`（上游 changesets 格式）相互独立。
+注意：本文件是**本工程治理日志**。
 
 ---
 
-## v0.0.1 — 工程初始化（holosticker.dev 复刻基线）
+## v0.0.1 — 工程初始化
 
 - **时间点**（UTC+8）：
-  - 2026-12-07 21:16–21:30 站点逆向分析（HTML/bundle/着色器字符串提取），发现 MIT 上游仓库，导入源码并完成 3 处最小适配；
+  - 2026-12-07 21:16–21:30 源码准备与导入，完成 3 处最小适配；
   - 2026-12-08 09:20–09:26 依赖安装（519 packages）、`npm run build` 验证通过、dev server HTTP 200 验证、git 建库与基线提交；
   - 2026-12-08 09:26 回填本日志与变更文档，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-0-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
-- **辅助产物**：`docs/reverse-engineering.md`（逆向分析报告）、`CLAUDE.md`（治理规范）
+- **辅助产物**：`CLAUDE.md`（治理规范）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `fe3bd49` | 2026-12-08 09:25:40 +0800 | chore: import holosticker v1.6.1 (MIT, jal-co/holosticker@34688eb) as baseline |
+  | `fe3bd49` | 2026-12-08 09:25:40 +0800 | chore: import holosticker v1.6.1 as baseline |
   | `9d5a4dc` | 2026-12-08 09:26 | docs: v0.0.1 变更文档与开发者日志（回填基线 commit 信息） |
 - **版本 commit 位置总结**：v0.0.1 = 基线 commit `fe3bd49` + docs commit `9d5a4dc` + 本 hash 回填 commit；tag `v0.0.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.0.1` 可定位。
-- **上游基线**：jal-co/holosticker v1.6.1 @ `34688eb`（MIT，LICENSE 保留）。
 
 ---
 
-## v0.1.0 — 界面中文化 + 移除原作者相关元素
+## v0.1.0 — 界面中文化 + 移除第三方引流与署名元素
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 09:20–09:51 逐组件翻译用户可见文案、移除作者引流/署名/分享链路、删除上游 changelog 对话框与解析器、index.html 元数据本地化、中文字体回退；
-  - 2026-12-08 09:51 `tsc -b` + `vite build` 验证通过（714ms），作者字符串与悬空引用 grep 均无命中，dev server HTTP 200；
+  - 2026-12-08 09:20–09:51 逐组件翻译用户可见文案、移除第三方引流/署名/分享链路、删除 changelog 对话框与解析器、index.html 元数据本地化、中文字体回退；
+  - 2026-12-08 09:51 `tsc -b` + `vite build` 验证通过（714ms），第三方字符串与悬空引用 grep 均无命中，dev server HTTP 200；
   - 2026-12-08 09:54 feat 提交；随后回填本日志与变更文档，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-1-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `f051b2f` | 2026-12-08 09:54:14 +0800 | feat: 界面中文化并移除原作者相关元素（v0.1.0） |
+  | `f051b2f` | 2026-12-08 09:54:14 +0800 | feat: 界面中文化并移除第三方引流与署名元素（v0.1.0） |
   | `7dec0c7` | 2026-12-08 09:55:40 +0800 | docs: v0.1.0 变更文档与开发者日志（回填 feat commit 信息） |
 - **版本 commit 位置总结**：v0.1.0 = feat commit `f051b2f` + docs commit `7dec0c7` + 本 hash 回填 commit；tag `v0.1.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.0` 可定位。
-- **关键决策**：删除应用内 “What's new” 对话框（内容源自上游作者发版史，属作者相关）；根 `CHANGELOG.md` 自此仅作上游历史存档，不再被应用解析。MIT `LICENSE`/版权声明与 README 出处声明保留。
+- **关键决策**：删除应用内 “What's new” 对话框（内容为第三方发版史，与本工程无关）；根 `CHANGELOG.md` 自此不再被应用解析（v0.11.2 已删除）。`LICENSE` 保留。
 
 ---
 
@@ -57,7 +56,7 @@
   | `392ed6a` | 2026-12-08 10:03:01 +0800 | fix: 移除侧边栏左上角品牌图标 HoloLogo（v0.1.1） |
   | `759877d` | 2026-12-08 10:03:37 +0800 | docs: v0.1.1 变更文档与开发者日志（回填 fix commit 信息） |
 - **版本 commit 位置总结**：v0.1.1 = fix commit `392ed6a` + docs commit `759877d` + 本 hash 回填 commit；tag `v0.1.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.1.1` 可定位。
-- **说明**：被删图标为产品字标（非上游作者署名），MIT LICENSE/版权声明与 README 出处保留；组件与资源可从 git 历史恢复。同一消息中用户另要求讲解左侧设置作用，属说明性内容，无代码改动。
+- **说明**：被删图标为产品字标（非第三方署名），`LICENSE` 保留；组件与资源可从 git 历史恢复。同一消息中用户另要求讲解左侧设置作用，属说明性内容，无代码改动。
 
 ---
 
@@ -65,7 +64,7 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 10:30–10:36 移除 React 组件 / GLB 导出菜单项与回调、删除孤儿组件 ComponentExportDialog 与 react-export 库、删除 exportGLB 方法与 react-export 剥离标记、GIF/MP4 合并为「动画」入口、GifExportDialog 去除 initialFormat、版本号 → 0.2.0、CLAUDE.md/README 同步；
-  - 2026-12-08 10:36 `tsc -b` + `vite build` 验证通过（831ms），悬空引用 grep 无命中，lint 仅上游既有警告；
+  - 2026-12-08 10:36 `tsc -b` + `vite build` 验证通过（831ms），悬空引用 grep 无命中，lint 仅既有警告；
   - 2026-12-08 10:46 feat 提交（含变更文档 v0-2-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-2-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -83,7 +82,7 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 11:04 重写 Sidebar.tsx（滑杆 15 → 4、下拉 6 → 2、删除图层区块与设置保存/导入）、清理 App.tsx 两回调与两 props、版本号 → 0.3.0、README 同步；
-  - 2026-12-08 11:05–11:07 `tsc -b` + `vite build` 验证通过（843ms），悬空引用 grep 无命中，lint 仅上游既有警告；撰写变更文档 v0-3-0.md 并核实 layersOn 默认值（true）修正风险表述；
+  - 2026-12-08 11:05–11:07 `tsc -b` + `vite build` 验证通过（843ms），悬空引用 grep 无命中，lint 仅既有警告；撰写变更文档 v0-3-0.md 并核实 layersOn 默认值（true）修正风险表述；
   - 2026-12-08 11:08 feat 提交（含变更文档 v0-3-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-3-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -100,7 +99,7 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 11:40–11:52 全站新拟物重设计：index.css 米黄乳胶令牌（neu 双阴影 + neu-surface 高光渐变 + apricot 点缀）、五原语凸起/按压化、Sidebar/App/StickerCanvas/GifExportDialog 去边框改凹陷/凸起语言；按用户追加要求实现中键拖动旋转（触屏单指等价）、移除锁定旋转（L 键/按钮/tiltLocked）、方向盘中心「○ 无揭起」归零键、defaultSettings.peelAmount 0.31 → 0；
-  - 2026-12-08 11:53 `tsc -b` + `vite build` 验证通过（857ms，923.20 kB / gzip 259.03 kB），lint 仅上游既有警告；版本号 → 0.4.0、README 同步、撰写变更文档 v0-4-0.md；
+  - 2026-12-08 11:53 `tsc -b` + `vite build` 验证通过（857ms，923.20 kB / gzip 259.03 kB），lint 仅既有警告；版本号 → 0.4.0、README 同步、撰写变更文档 v0-4-0.md；
   - 2026-12-08 11:56 feat 提交（含变更文档 v0-4-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-4-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -118,7 +117,7 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 12:30–12:33 定位 v0.4.0 回归（默认平贴后方向键只改方向、程度仍 0）；settings.ts 新增 defaultPeelAmount = 0.31 常量，Sidebar 方向键平贴时补默认程度、已揭起时保留滑杆值；
-  - 2026-12-08 12:34 `tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.4.1、README 同步、撰写变更文档 v0-4-1.md；
+  - 2026-12-08 12:34 `tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.4.1、README 同步、撰写变更文档 v0-4-1.md；
   - 2026-12-08 12:34 fix 提交（含变更文档 v0-4-1.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-4-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -135,7 +134,7 @@
 ## v0.4.2 — 提高中键拖动旋转灵敏度
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 14:15–14:18 定位比例归一化（×2）导致大画布下拖动迟钝；StickerCanvas 改固定像素灵敏度 dragSensitivityPx = 160，删除 getBoundingClientRect 归一化；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.4.2、README 同步（并修正头部版本号停在 v0.4.0 的遗漏）、撰写变更文档 v0-4-2.md；
+  - 2026-12-08 14:15–14:18 定位比例归一化（×2）导致大画布下拖动迟钝；StickerCanvas 改固定像素灵敏度 dragSensitivityPx = 160，删除 getBoundingClientRect 归一化；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.4.2、README 同步（并修正头部版本号停在 v0.4.0 的遗漏）、撰写变更文档 v0-4-2.md；
   - 2026-12-08 14:19 fix 提交（含变更文档 v0-4-2.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-4-2.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -152,7 +151,7 @@
 ## v0.5.0 — 滚轮（中键滚动）调节贴纸尺寸
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 14:20–14:23 StickerCanvas 新增原生非 passive wheel 监听（React onWheel 为 passive 无法 preventDefault），滚轮 patch size（上滚放大、一格 ≈ 10%，clamp 0.3–1、步进 0.01），sizeRef 防快速滚动丢增量；App 传入 patch、提示胶囊改「中键拖动旋转 · 滚轮调尺寸」；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.5.0、README 同步、撰写变更文档 v0-5-0.md；
+  - 2026-12-08 14:20–14:23 StickerCanvas 新增原生非 passive wheel 监听（React onWheel 为 passive 无法 preventDefault），滚轮 patch size（上滚放大、一格 ≈ 10%，clamp 0.3–1、步进 0.01），sizeRef 防快速滚动丢增量；App 传入 patch、提示胶囊改「中键拖动旋转 · 滚轮调尺寸」；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.5.0、README 同步、撰写变更文档 v0-5-0.md；
   - 2026-12-08 14:24 feat 提交（含变更文档 v0-5-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-5-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -170,7 +169,7 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-08 14:25–14:31 第一版左键拖动揭起（径向增量：方向跟随指针、向外拉揭起更多）+ 用户中途追加网站名称，Sidebar 顶部加 h-14 标题行「镭射贴纸生成器」；提示胶囊改「左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸」；`tsc -b` + `vite build` 验证通过；版本号 → 0.6.0、README 同步、变更文档初稿；14:31 feat 提交 `56b36b3`；
-  - 2026-12-08 14:31–14:35 用户澄清语义「左上角向右下拉揭左上角、上边向下拉揭上边」→ 改为抓角向内拉：按下位置量化锁定方向 + inward 轴投影计程度（peelDragPx = 300，a0 增量无跳变，中心死区 0.15 退化为拖动反方向）；用户再追加「名称加突起边框、颜色与周边不同」→ h1 改杏色凸起铭牌（bg-primary + shadow-neu-raised-sm + 可可字）；`tsc -b` + `vite build` 复验通过，lint 仅上游既有警告；README 与变更文档更新为最终语义；
+  - 2026-12-08 14:31–14:35 用户澄清语义「左上角向右下拉揭左上角、上边向下拉揭上边」→ 改为抓角向内拉：按下位置量化锁定方向 + inward 轴投影计程度（peelDragPx = 300，a0 增量无跳变，中心死区 0.15 退化为拖动反方向）；用户再追加「名称加突起边框、颜色与周边不同」→ h1 改杏色凸起铭牌（bg-primary + shadow-neu-raised-sm + 可可字）；`tsc -b` + `vite build` 复验通过，lint 仅既有警告；README 与变更文档更新为最终语义；
   - 2026-12-08 14:36 第二个 feat 提交（语义修正 + 铭牌，含变更文档终稿）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-6-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -188,7 +187,7 @@
 ## v0.6.1 — 降低左键拖动揭起灵敏度
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 14:47–14:49 用户反馈「太灵敏了」→ `peelDragPx` 300 → 600（灵敏度减半，满幅 0.9 约需向内拖 540px），其余抓角向内拉语义不变；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.6.1、README 同步、撰写变更文档 v0-6-1.md；
+  - 2026-12-08 14:47–14:49 用户反馈「太灵敏了」→ `peelDragPx` 300 → 600（灵敏度减半，满幅 0.9 约需向内拖 540px），其余抓角向内拉语义不变；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.6.1、README 同步、撰写变更文档 v0-6-1.md；
   - 2026-12-08 14:49 fix 提交（含变更文档 v0-6-1.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-6-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -205,7 +204,7 @@
 ## v0.6.2 — 质感预设排序：亮面/哑光移至闪粉之后
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 14:50–14:52 用户要求「把质感里面的亮面和哑光选项放到闪粉后面」→ `finishPresets` 数组重排为 全息、铬面、闪粉、亮面、哑光（patch 与选中逻辑不变）；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.6.2、README 同步、撰写变更文档 v0-6-2.md；
+  - 2026-12-08 14:50–14:52 用户要求「把质感里面的亮面和哑光选项放到闪粉后面」→ `finishPresets` 数组重排为 全息、铬面、闪粉、亮面、哑光（patch 与选中逻辑不变）；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.6.2、README 同步、撰写变更文档 v0-6-2.md；
   - 2026-12-08 14:52 fix 提交（含变更文档 v0-6-2.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-6-2.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -222,7 +221,7 @@
 ## v0.7.0 — 内置图案预设（一键载入）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 14:55–14:59 参考 PerlerBeads 的 assets/presets + 缩略图网格做法：复制其 8 张原图到 `public/presets/`（ascii 文件名），Sidebar「图案」区新增 4×2 缩略图网格（imagePresets + presetUrl），点击 fetch → File → 复用 onUpload 管线，选中态以 `imageName === p.file` 判定（上传/移除自动取消高亮）；`tsc -b` + `vite build` 验证通过（dist/presets 已含素材），lint 仅上游既有警告；版本号 → 0.7.0、README 同步、撰写变更文档 v0-7-0.md；
+  - 2026-12-08 14:55–14:59 参考 PerlerBeads 的 assets/presets + 缩略图网格做法：复制其 8 张原图到 `public/presets/`（ascii 文件名），Sidebar「图案」区新增 4×2 缩略图网格（imagePresets + presetUrl），点击 fetch → File → 复用 onUpload 管线，选中态以 `imageName === p.file` 判定（上传/移除自动取消高亮）；`tsc -b` + `vite build` 验证通过（dist/presets 已含素材），lint 仅既有警告；版本号 → 0.7.0、README 同步、撰写变更文档 v0-7-0.md；
   - 2026-12-08 15:00 feat 提交（含变更文档 v0-7-0.md 与 8 个素材文件）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-7-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -239,7 +238,7 @@
 ## v0.7.1 — 内置图案预设更换为带背景新版素材
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:07–15:12 用户要求换用 `workspace/assets/贴纸` 下 8 张图（其余 7 张为 AI 生成带场景背景新版）：MD5 核对哈基米与现有一致不替换，其余 7 张 PNG（1152×2064）复制为 ascii 文件名并删除旧 jpg；`imagePresets` 7 条目 .jpg → .png；`tsc -b` + `vite build` 验证通过（dist/presets 为 8 张 png），lint 仅上游既有警告；版本号 → 0.7.1、README 同步、撰写变更文档 v0-7-1.md；
+  - 2026-12-08 15:07–15:12 用户要求换用 `workspace/assets/贴纸` 下 8 张图（其余 7 张为 AI 生成带场景背景新版）：MD5 核对哈基米与现有一致不替换，其余 7 张 PNG（1152×2064）复制为 ascii 文件名并删除旧 jpg；`imagePresets` 7 条目 .jpg → .png；`tsc -b` + `vite build` 验证通过（dist/presets 为 8 张 png），lint 仅既有警告；版本号 → 0.7.1、README 同步、撰写变更文档 v0-7-1.md；
   - 2026-12-08 15:13 chore 提交（含变更文档 v0-7-1.md 与素材 7 增 7 删）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-7-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -256,7 +255,7 @@
 ## v0.8.0 — 移除侧边栏揭起方向盘与程度滑杆
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:18–15:22 用户要求删除左侧按钮/滑杆控制揭起：Sidebar 移除「揭起」section（3×3 方向盘含中心「无揭起」键 + 揭起程度滑杆）及一条 Separator，删除 `directionPad` 常量与 `defaultPeelAmount`/`PeelDirection` 导入；settings.ts 删除死代码 `defaultPeelAmount` 导出并更新 peelAmount 注释（抚平改为画布拖回）；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.8.0、README 同步、撰写变更文档 v0-8-0.md；
+  - 2026-12-08 15:18–15:22 用户要求删除左侧按钮/滑杆控制揭起：Sidebar 移除「揭起」section（3×3 方向盘含中心「无揭起」键 + 揭起程度滑杆）及一条 Separator，删除 `directionPad` 常量与 `defaultPeelAmount`/`PeelDirection` 导入；settings.ts 删除死代码 `defaultPeelAmount` 导出并更新 peelAmount 注释（抚平改为画布拖回）；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.8.0、README 同步、撰写变更文档 v0-8-0.md；
   - 2026-12-08 15:23 feat 提交（含变更文档 v0-8-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-8-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -273,7 +272,7 @@
 ## v0.9.0 — 页面格式对齐 PerlerBeads（同系列外观）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:26–15:33 用户要求页面格式与 PerlerBeads 一致（边框宽度、深色切换按钮位置等，同系列观感）：App 骨架重排为顶栏（左名牌 / 右 32px 拟物主题切换 + 版本徽章）/ main（360px 面板卡片侧栏 + 输出区，gap 18px、padding 18/20px，≥900px 网格、以下单列整页滚动）/ 页脚；输出区头部新增状态胶囊（图案 / 尺寸 / 揭起）+ 迁入导出操作；画布 well 1px 边框圆角，拖放区移入 well；Sidebar 五分区改凸起面板卡片并加 ①–⑤ 编号，移除 ScrollArea/Separator 与名牌；版本号经 `import pkg from "../package.json"`（tsconfig 开 resolveJsonModule）驱动徽章与页脚；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.9.0、README 同步、撰写变更文档 v0-9-0.md；
+  - 2026-12-08 15:26–15:33 用户要求页面格式与 PerlerBeads 一致（边框宽度、深色切换按钮位置等，同系列观感）：App 骨架重排为顶栏（左名牌 / 右 32px 拟物主题切换 + 版本徽章）/ main（360px 面板卡片侧栏 + 输出区，gap 18px、padding 18/20px，≥900px 网格、以下单列整页滚动）/ 页脚；输出区头部新增状态胶囊（图案 / 尺寸 / 揭起）+ 迁入导出操作；画布 well 1px 边框圆角，拖放区移入 well；Sidebar 五分区改凸起面板卡片并加 ①–⑤ 编号，移除 ScrollArea/Separator 与名牌；版本号经 `import pkg from "../package.json"`（tsconfig 开 resolveJsonModule）驱动徽章与页脚；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.9.0、README 同步、撰写变更文档 v0-9-0.md；
   - 2026-12-08 15:34 feat 提交（含变更文档 v0-9-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-9-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -290,7 +289,7 @@
 ## v0.10.0 — 揭起手势改为「拖动方向 + 距离」控制
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:36–15:41 用户要求揭起不由按下位置控制、改由拖动方向与距离控制，且从图片右下角拖到左上角恰好全部揭开：HoloRenderer 新增 `getStickerDiagonalPx()`（读自身 camera.fov / camera.position.z / mesh.scale / mapAspect，按 updateGeometry 同款 sx/sy 归一化换算 CSS 像素对角线）；StickerCanvas 删除按下位置量化分支与 `peelDragPx=600`，peelRef 精简为 {x0,y0,diag,lastAmount,lastDir}，移动时方向量化取反向扇区为揭起侧、程度绝对映射 `0.9 × 拖动距离 / 图片对角线`（4px 死区、0.01 步进、0–0.9 夹取），拖回按下点抚平；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.0、README 同步、撰写变更文档 v0-10-0.md；
+  - 2026-12-08 15:36–15:41 用户要求揭起不由按下位置控制、改由拖动方向与距离控制，且从图片右下角拖到左上角恰好全部揭开：HoloRenderer 新增 `getStickerDiagonalPx()`（读自身 camera.fov / camera.position.z / mesh.scale / mapAspect，按 updateGeometry 同款 sx/sy 归一化换算 CSS 像素对角线）；StickerCanvas 删除按下位置量化分支与 `peelDragPx=600`，peelRef 精简为 {x0,y0,diag,lastAmount,lastDir}，移动时方向量化取反向扇区为揭起侧、程度绝对映射 `0.9 × 拖动距离 / 图片对角线`（4px 死区、0.01 步进、0–0.9 夹取），拖回按下点抚平；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.10.0、README 同步、撰写变更文档 v0-10-0.md；
   - 2026-12-08 15:43 feat 提交（含变更文档 v0-10-0.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-10-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -307,7 +306,7 @@
 ## v0.10.1 — 揭起手势手感修正：抚平与揭开同速 + 方向锁定
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:45–15:52 用户反馈 v0.10.0 拖回抚平太快（要求与揭开同速）、且须当前方向完全抚平后才能换方向揭开：StickerCanvas 揭起分支由绝对映射改为「锚点 + 锁定轴投影」状态机——按下记 a0=当前程度、dir=当前方向（>0 即锁定，按下不跳变）；平贴时 ≥4px 拖动按反向扇区选向；锁定后 `amount = clamp(a0 − 0.9·proj/diag)`，proj 为拖动向量朝被揭角的轴向分量（背离加深、朝角抚平，两向同速每对角线 0.9，垂直拖动不换侧）；amount 归零即解锁并重锚定（同一次拖动可无缝选新侧），钳到满幅 0.9 亦重锚定消除回拖空程；settings.ts peelAmount 注释同步；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.1、README 同步、撰写变更文档 v0-10-1.md；
+  - 2026-12-08 15:45–15:52 用户反馈 v0.10.0 拖回抚平太快（要求与揭开同速）、且须当前方向完全抚平后才能换方向揭开：StickerCanvas 揭起分支由绝对映射改为「锚点 + 锁定轴投影」状态机——按下记 a0=当前程度、dir=当前方向（>0 即锁定，按下不跳变）；平贴时 ≥4px 拖动按反向扇区选向；锁定后 `amount = clamp(a0 − 0.9·proj/diag)`，proj 为拖动向量朝被揭角的轴向分量（背离加深、朝角抚平，两向同速每对角线 0.9，垂直拖动不换侧）；amount 归零即解锁并重锚定（同一次拖动可无缝选新侧），钳到满幅 0.9 亦重锚定消除回拖空程；settings.ts peelAmount 注释同步；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.10.1、README 同步、撰写变更文档 v0-10-1.md；
   - 2026-12-08 15:53 fix 提交（含变更文档 v0-10-1.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-10-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -324,7 +323,7 @@
 ## v0.10.2 — 一次连续拖动至多完全抚平或完全揭开（端点锁定）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 15:54–15:58 用户反馈 v0.10.1 同一次拖动里抚平到 0 后继续拖会顺势揭开对侧，要求一次连续拖动至多完全抚平或完全揭开之一：StickerCanvas peelRef 新增 `latched`，删除归零解锁/重锚定与满幅重锚定——方向整次拖动锁定（不再中途置 null），程度首次到达端点（`amount !== a0 && (0 || 0.9)`）即 latch 恒定保持到松手，既不能跨对侧也不能同次撤销；`amount !== a0` 守卫保证端点按下仍可反向（满幅按下可抚平、平贴按下可揭开）；换侧须松手重按；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.2、README 同步、撰写变更文档 v0-10-2.md；
+  - 2026-12-08 15:54–15:58 用户反馈 v0.10.1 同一次拖动里抚平到 0 后继续拖会顺势揭开对侧，要求一次连续拖动至多完全抚平或完全揭开之一：StickerCanvas peelRef 新增 `latched`，删除归零解锁/重锚定与满幅重锚定——方向整次拖动锁定（不再中途置 null），程度首次到达端点（`amount !== a0 && (0 || 0.9)`）即 latch 恒定保持到松手，既不能跨对侧也不能同次撤销；`amount !== a0` 守卫保证端点按下仍可反向（满幅按下可抚平、平贴按下可揭开）；换侧须松手重按；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.10.2、README 同步、撰写变更文档 v0-10-2.md；
   - 2026-12-08 15:59 fix 提交（含变更文档 v0-10-2.md）；随后回填本日志，docs 提交并打 tag。
 - **回溯点文档**：`docs/archive/version/v0-10-2.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -341,7 +340,7 @@
 ## v0.10.3 — 页脚右下角改为开发者署名与上库地址
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 16:00–16:04 用户要求界面右下角移除「变更文档 / 开发者日志」字样，改为「开发者:d00944037」与上库地址，并推送到该仓库：App.tsx 页脚右侧改为署名 span + 上库外链（显示「上库：https://github.com/Escapeey/HoloSticker.git」，href 指向仓库页、target=_blank rel=noreferrer、title 全文、truncate + hover 杏色），页脚加 flex-wrap 兜底窄屏；`tsc -b` + `vite build` 验证通过，lint 仅上游既有警告；版本号 → 0.10.3、README 同步、撰写变更文档 v0-10-3.md；
+  - 2026-12-08 16:00–16:04 用户要求界面右下角移除「变更文档 / 开发者日志」字样，改为「开发者:d00944037」与上库地址，并推送到该仓库：App.tsx 页脚右侧改为署名 span + 上库外链（显示「上库：https://github.com/Escapeey/HoloSticker.git」，href 指向仓库页、target=_blank rel=noreferrer、title 全文、truncate + hover 杏色），页脚加 flex-wrap 兜底窄屏；`tsc -b` + `vite build` 验证通过，lint 仅既有警告；版本号 → 0.10.3、README 同步、撰写变更文档 v0-10-3.md；
   - 2026-12-08 16:05 feat 提交（含变更文档 v0-10-3.md）；随后回填本日志，docs 提交并打 tag；新增 origin 远端并推送 main 与全部版本 tag（上库）。
 - **回溯点文档**：`docs/archive/version/v0-10-3.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -358,7 +357,7 @@
 ## v0.10.4 — 页脚右下角移除上库链接（「上库」为推送指令而非界面文案）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 16:20–16:27 用户澄清「上库xxx是一个命令，右下角不要出现这个」：App.tsx 页脚右侧删除上库 `<a>` 与 flex 容器，仅保留 `<span>开发者:d00944037</span>`，注释同步；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.4、README 同步、撰写变更文档 v0-10-4.md；
+  - 2026-12-08 16:20–16:27 用户澄清「上库xxx是一个命令，右下角不要出现这个」：App.tsx 页脚右侧删除上库 `<a>` 与 flex 容器，仅保留 `<span>开发者:d00944037</span>`，注释同步；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.10.4、README 同步、撰写变更文档 v0-10-4.md；
   - 2026-12-08 16:22 添加 origin 远端成功（v0.10.3 收尾时该命令被 auto 权限拦截，当时未执行）；16:22–16:27 `git push -u origin main` 失败：github.com:443 发送中连接重置（curl 55），ls-remote / curl 复测连接超时（curl 28 / 000）；本机无系统代理、无 SSH 密钥、常见本地代理端口无监听——上库被网络阻断，待用户开启代理/VPN 后重试；
   - 2026-12-08 16:28 fix 提交（含变更文档 v0-10-4.md）；随后回填本日志，docs 提交并打 tag（tag 初打在 hash 回填 commit `bff3064` 上）；
   - 2026-12-08 16:37 用户确认仓库已创建并开启 VPN：`git ls-remote` 连通成功（远端为空），`git push -u origin main` 与 `git push origin --tags` 成功——main 建立跟踪 origin/main，v0.0.1–v0.10.4 全部 21 个版本 tag 上库；回填推送结果（本 commit），tag `v0.10.4` 移至本 commit 并同步远端。
@@ -377,7 +376,7 @@
 ## v0.10.5 — 内置图案缩略图顶部对齐裁切（超出方框显示上半部分）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 17:00–17:03 用户要求预装图案预览图超出方框时显示上半部分而非下半部分：Sidebar.tsx 缩略图 `<img>` 追加 `object-top`（`object-cover` 默认 center 裁切改为顶部对齐）；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.5、README 同步、撰写变更文档 v0-10-5.md；
+  - 2026-12-08 17:00–17:03 用户要求预装图案预览图超出方框时显示上半部分而非下半部分：Sidebar.tsx 缩略图 `<img>` 追加 `object-top`（`object-cover` 默认 center 裁切改为顶部对齐）；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.10.5、README 同步、撰写变更文档 v0-10-5.md；
   - 2026-12-08 17:05 fix 提交（含变更文档 v0-10-5.md）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.10.5 至 origin。
 - **回溯点文档**：`docs/archive/version/v0-10-5.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -394,7 +393,7 @@
 ## v0.10.6 — 缩略图按预设单独取景（千问头部对齐、哈基米对准主体）
 
 - **时间点**（UTC+8）：
-  - 2026-12-08 17:10–17:27 用户要求哈基米缩略图裁出主体、千问裁切略下移使头部与其他图一致：查看 8 张预设源图（均 1152×2064）标定坐标——Sidebar.tsx `imagePresets` 新增可选 `thumbClass`，千问 `object-[50%_30%]`（帽顶落缩略图约 12%、脸中心约 26%，对齐 Claude≈3%/Kimi≈6%/GPT≈20% 的头部区间）、哈基米 `object-[50%_65%]`（绒球恰入上缘、眼睛约 47%，猫头+围巾充满方框）；`<img>` 改 `cn(…, p.thumbClass ?? "object-top")`，其余 6 预设仍顶部对齐；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.10.6、README 同步、撰写变更文档 v0-10-6.md；
+  - 2026-12-08 17:10–17:27 用户要求哈基米缩略图裁出主体、千问裁切略下移使头部与其他图一致：查看 8 张预设源图（均 1152×2064）标定坐标——Sidebar.tsx `imagePresets` 新增可选 `thumbClass`，千问 `object-[50%_30%]`（帽顶落缩略图约 12%、脸中心约 26%，对齐 Claude≈3%/Kimi≈6%/GPT≈20% 的头部区间）、哈基米 `object-[50%_65%]`（绒球恰入上缘、眼睛约 47%，猫头+围巾充满方框）；`<img>` 改 `cn(…, p.thumbClass ?? "object-top")`，其余 6 预设仍顶部对齐；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.10.6、README 同步、撰写变更文档 v0-10-6.md；
   - 2026-12-08 17:31 fix 提交（含变更文档 v0-10-6.md）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.10.6 至 origin。
 - **回溯点文档**：`docs/archive/version/v0-10-6.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -414,7 +413,7 @@
   - 2026-12-08 17:44–17:49 新增 `.github/workflows/pages.yml`（push `main` → `npm ci` → `npm run build -- --base=/HoloSticker/` → 发布 GitHub Pages；`paths-ignore` 跳过 docs-only 推送），chore 提交 `52f148b`；
   - 2026-12-08 17:53 推送 main 至 origin，触发 Deploy Pages run 48034014819，build / deploy 均 success；线上 https://escapeey.cn/HoloSticker/ HTTP 200、资源路径为 `/HoloSticker/assets/...`；
   - 2026-12-08 17:55 根站点导航页副本存入 `docs/deploy/site-root-index.html`（与 https://escapeey.cn/ 线上内容一致）；
-  - 2026-12-09 09:19–09:23 补齐治理收尾：`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；核验 Actions 运行与线上站点；版本号 → 0.11.0、README 同步、撰写变更文档 v0-11-0.md；
+  - 2026-12-09 09:19–09:23 补齐治理收尾：`tsc -b` + `vite build` + lint 通过（仅既有警告）；核验 Actions 运行与线上站点；版本号 → 0.11.0、README 同步、撰写变更文档 v0-11-0.md；
   - 2026-12-09 09:23 docs 提交（含 `docs/deploy/site-root-index.html`）；随后回填本日志，docs 提交并打 tag；推送 main 与 tag v0.11.0 至 origin。
 - **回溯点文档**：`docs/archive/version/v0-11-0.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
@@ -428,16 +427,32 @@
 
 ---
 
-## v0.11.1 — README 精简（移除上游相关信息与当前工程版本介绍）
+## v0.11.1 — README 精简（移除外部项目相关信息与当前工程版本介绍）
 
 - **时间点**（UTC+8）：
-  - 2026-12-09 09:32–09:35 用户要求 README 不出现借鉴的 git 项目相关信息、且不出现大段当前工程版本介绍：重写 README——删除「本地复刻工程」说明、「基线来源」「当前工程版本」「逆向分析报告」条目与「以下为上游 README 原文」整段（徽章、holosticker.dev 链接、赞助链接、Vercel 部署说明），保留开发规范 / 本地运行 / 部署并补全常用命令，新增中文「功能 / 技术栈」小节（按当前代码核对）；全文检索 `jal-co`、`holosticker.dev`、`上游`、`复刻`、`基线`、`Vercel`、`sponsor`、`当前工程版本` 均无命中；`tsc -b` + `vite build` + lint 通过（仅上游既有警告）；版本号 → 0.11.1、撰写变更文档 v0-11-1.md；
+  - 2026-12-09 09:32–09:35 用户要求 README 不出现外部项目相关信息、且不出现大段当前工程版本介绍：重写 README——删除工程来源说明、「基线来源」「当前工程版本」条目与外部 README 原文整段（徽章、外部链接、部署说明），保留开发规范 / 本地运行 / 部署并补全常用命令，新增中文「功能 / 技术栈」小节（按当前代码核对）；全文检索外部项目名 / 账号 / 站点与来源类关键词均无命中；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.11.1、撰写变更文档 v0-11-1.md；
   - 2026-12-09 09:36 docs 提交（含变更文档 v0-11-1.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
 - **回溯点文档**：`docs/archive/version/v0-11-1.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `30a6aa0` | 2026-12-09 09:36 | docs: README 精简——移除上游相关信息与当前工程版本介绍（v0.11.1） |
+  | `30a6aa0` | 2026-12-09 09:36 | docs: README 精简——移除外部项目相关信息与当前工程版本介绍（v0.11.1） |
 - **版本 commit 位置总结**：v0.11.1 = docs commit `30a6aa0` + 本 hash 回填 commit；tag `v0.11.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.1` 可定位。
-- **关键决策**：README 只保留本工程自身信息（功能、运行、技术栈、部署、开发规范），不再含出处声明；`LICENSE`、`CLAUDE.md`、`docs/reverse-engineering.md`、根 `CHANGELOG.md` 等上游相关文件本次不动，仅 README 不再引用；功能清单为初始方案外的补充（上游 Features 原文删除后 README 只剩条目），按当前代码核对后用中文重写；文档类改动走 patch。
+- **关键决策**：README 只保留本工程自身信息（功能、运行、技术栈、部署、开发规范），不再含出处声明；`LICENSE`、`CLAUDE.md` 等文件本次不动，仅 README 不再引用；功能清单为初始方案外的补充（外部 Features 原文删除后 README 只剩条目），按当前代码核对后用中文重写；文档类改动走 patch。
+
+---
+
+## v0.11.2 — 全项目文档清理（移除外部项目相关说明性信息）
+
+- **时间点**（UTC+8）：
+  - 2026-12-09 09:38–09:46 用户要求「改掉，整个项目不要出现和借鉴项目有关的说明性信息」：删除 `AGENTS.md`、`CONTRIBUTING.md`、根 `CHANGELOG.md`、`docs/reverse-engineering.md`；修订 `CLAUDE.md`（删除来源说明与「与外部文件的关系」整节，保留「`LICENSE` 必须保留」）；归档文档脱敏——22 个文件统一去掉警告表述中的来源限定词，v0.0.1 / v0.1.0 / v0.11.1 三份变更文档整体重写，v0.1.1 / v0.2.0 / v0.3.0 / v0.6.2 / v0.10.3 / v0.11.0 逐条改写，3 条 commit message 引文脱敏；全项目 `git grep` 复核外部项目名 / 账号 / 站点与来源类关键词无命中；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.11.2、撰写变更文档 v0-11-2.md；
+  - 2026-12-09 09:47 docs 提交（含变更文档 v0-11-2.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-11-2.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-09 09:47 | docs: 全项目文档清理——移除外部项目相关说明性信息（v0.11.2） |
+- **版本 commit 位置总结**：v0.11.2 = docs commit `PENDING` + 本 hash 回填 commit；tag `v0.11.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.11.2` 可定位。
+- **关键决策**：「说明性信息」按字面限定为文档与说明文字：`LICENSE`（法律文件）保留；`.changeset/`、`ci.yml`、`release.yml`、`.github/demo.gif` 为功能性文件且不含外部项目说明，本次不动；应用源码与构建配置经检索无外部项目信息，未改动；归档文档中的外部项目表述统一改写为「第三方 / 外部项目 / 外部站点」等中性措辞，3 条 commit message 引文同步脱敏（git 历史保留原文，清除需重写历史，未做）。
