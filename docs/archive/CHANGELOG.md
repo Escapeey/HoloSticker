@@ -490,3 +490,19 @@
   | `5f787f3` | 2026-12-09 10:32 | feat: 移除标签页图标，恢复浏览器默认图标（v0.12.1） |
 - **版本 commit 位置总结**：v0.12.1 = feat commit `7e201ce` + feat commit `5f787f3` + 本 hash 回填 commit；tag `v0.12.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.1` 可定位。
 - **关键决策**：页脚保留「开发者:」前缀仅换名称；`og:title` 随 `<title>` 同步（初始要求外，避免分享卡片标题不一致）；标签页图标按「还原为默认」只删 `index.html` 的两条 `<link rel="icon">`，`apple-touch-icon`（iOS 主屏图标）与 `public/` 下图标文件保留；`description` / `og:description`、README 首句与根站点导航页副本未改（用户未要求）；两项要求同属尚未封版的 v0.12.1，合并为一个版本；界面文案 / 图标调整走 patch。
+
+---
+
+## v0.12.2 — 新增技术货架说明文档
+
+- **时间点**（UTC+8）：
+  - 2026-12-09 10:53–11:00 用户要求「给这个 demo 生成一个技术货架的说明」并给出固定格式（一句话介绍；1 这是什么；2 在线体验；3 三步上手；4 动手任务 A/B/C；5 实现原理；6 设计工作流 3 步；7 常见问题；8 技术附录 a–d；9 后续规划）：通读 `three-renderer.ts`（着色器、EDT、揭起几何、三种导出）、`settings.ts`、`load-image.ts`、四个组件与 `package.json`，撰写 `docs/tech-shelf.md`；参数 / uniform / 导出规格逐项对照源码核对；版本号 → 0.12.2、撰写变更文档 v0-12-2.md；
+  - 2026-12-09 11:01 docs 提交（含变更文档 v0-12-2.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-12-2.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-09 11:01 | docs: 新增技术货架说明 docs/tech-shelf.md（v0.12.2） |
+- **版本 commit 位置总结**：v0.12.2 = docs commit `PENDING` + 本 hash 回填 commit；tag `v0.12.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.12.2` 可定位。
+- **关键决策**：结构严格按用户给定格式，不增删章节；内容只取自当前代码与线上站点（行数、依赖版本、参数范围、uniform、导出规格均对照源码），不含第三方来源说明；「后续规划」明确标注为建议清单；只新增文档，不改代码与 README。
