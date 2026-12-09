@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronDown, House, Moon, Sun } from "lucide-react"
+import { ChevronDown, House, Maximize, Minimize, Moon, Sun } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,6 +17,7 @@ import {
 import { Sidebar } from "@/components/Sidebar"
 import { StickerCanvas } from "@/components/StickerCanvas"
 import { loadImageFile } from "@/lib/load-image"
+import { cn } from "@/lib/utils"
 import type { HoloRenderer } from "@/lib/three-renderer"
 import { defaultSettings, type StickerSettings } from "@/lib/settings"
 import pkg from "../package.json"
@@ -66,6 +67,53 @@ export default function App() {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+
+  // fullscreen preview: the native Fullscreen API where it exists (desktop,
+  // Android Chrome, iPad); iPhone Safari has no API for non-video elements,
+  // so the fixed full-viewport layout is the fallback there
+  const [fullscreen, setFullscreen] = useState(false)
+
+  useEffect(() => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null
+    }
+    // the browser's own exit (Esc, back gesture) must drop our state too
+    const onChange = () => {
+      setFullscreen(!!(doc.fullscreenElement ?? doc.webkitFullscreenElement))
+    }
+    document.addEventListener("fullscreenchange", onChange)
+    document.addEventListener("webkitfullscreenchange", onChange)
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange)
+      document.removeEventListener("webkitfullscreenchange", onChange)
+    }
+  }, [])
+
+  const toggleFullscreen = useCallback(async () => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null
+      webkitExitFullscreen?: () => void
+    }
+    if (fullscreen) {
+      setFullscreen(false)
+      if (doc.fullscreenElement) void doc.exitFullscreen?.()
+      else doc.webkitExitFullscreen?.()
+      return
+    }
+    setFullscreen(true)
+    const el = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => void
+    }
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: "hide" })
+      } else {
+        el.webkitRequestFullscreen?.()
+      }
+    } catch {
+      // API blocked or unsupported: stay in the in-page full-viewport layout
+    }
+  }, [fullscreen])
   const rendererRef = useRef<HoloRenderer | null>(null)
 
   const patch = useCallback(
@@ -171,10 +219,20 @@ export default function App() {
   }, [])
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <div
+      className={cn(
+        "relative flex h-dvh flex-col overflow-hidden bg-background text-foreground",
+        fullscreen && "fixed inset-0 z-50",
+      )}
+    >
       {/* top bar, same chrome as PerlerBeads: home link + brand nameplate left,
-          theme toggle + version badge right, 1px bottom border */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-2.5 shadow-neu-line">
+          fullscreen + theme toggle + version badge right, 1px bottom border */}
+      <header
+        className={cn(
+          "flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-2.5 shadow-neu-line",
+          fullscreen && "hidden",
+        )}
+      >
         <div className="flex items-center gap-2.5">
           {/* back to the tools landing page; relative "../" stays subpath-safe
               (/HoloSticker/ -> site root), no hardcoded domain */}
@@ -193,6 +251,15 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
+            aria-label="进入全屏"
+            title="全屏显示"
+            onClick={() => void toggleFullscreen()}
+            className="flex size-8 items-center justify-center rounded-md bg-background neu-surface text-muted-foreground shadow-neu-raised-sm transition-[color,box-shadow] hover:text-apricot active:shadow-neu-pressed-sm"
+          >
+            <Maximize className="size-4" aria-hidden />
+          </button>
+          <button
+            type="button"
             aria-label={dark ? "切换到浅色模式" : "切换到深色模式"}
             title="切换深色模式（D）"
             onClick={() => setDark((d) => !d)}
@@ -204,25 +271,46 @@ export default function App() {
               <Moon className="size-4" aria-hidden />
             )}
           </button>
-          <span className="rounded-full bg-background neu-surface px-3 py-[3px] text-xs tabular-nums text-apricot shadow-neu-raised-sm">
+          {/* the version is in the footer too; drop the badge on narrow phones
+              so the header never overflows with the fullscreen button */}
+          <span className="hidden rounded-full bg-background neu-surface px-3 py-[3px] text-xs tabular-nums text-apricot shadow-neu-raised-sm min-[380px]:inline-flex">
             v{pkg.version}
           </span>
         </div>
       </header>
       {/* layout, same chrome as PerlerBeads: 360px panel column + output,
           18px gap / 18px 20px padding; single column below 900px */}
-      <main className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-5 py-[18px] min-[900px]:grid min-[900px]:grid-cols-[360px_minmax(0,1fr)] min-[900px]:grid-rows-[minmax(0,1fr)] min-[900px]:overflow-hidden">
-        <Sidebar
-          settings={settings}
-          imageName={imageName}
-          onChange={patch}
-          onUpload={handleUpload}
-          onRemove={handleRemoveImage}
-          onReset={() => setSettings(defaultSettings)}
-        />
-        <section className="flex min-h-0 shrink-0 flex-col gap-3">
+      <main
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-y-auto",
+          fullscreen
+            ? "overflow-hidden p-0"
+            : "gap-[18px] px-5 py-[18px] min-[900px]:grid min-[900px]:grid-cols-[360px_minmax(0,1fr)] min-[900px]:grid-rows-[minmax(0,1fr)] min-[900px]:overflow-hidden",
+        )}
+      >
+        {!fullscreen && (
+          <Sidebar
+            settings={settings}
+            imageName={imageName}
+            onChange={patch}
+            onUpload={handleUpload}
+            onRemove={handleRemoveImage}
+            onReset={() => setSettings(defaultSettings)}
+          />
+        )}
+        <section
+          className={cn(
+            "flex min-h-0 flex-col gap-3",
+            fullscreen ? "flex-1" : "shrink-0",
+          )}
+        >
           {/* output head: live status pills left, export actions right */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-3",
+              fullscreen && "hidden",
+            )}
+          >
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="max-w-44 truncate rounded-full bg-background neu-surface px-3 py-1 text-xs text-muted-foreground shadow-neu-raised-sm"
@@ -313,7 +401,12 @@ export default function App() {
           {/* canvas well: 1px border + rounded corners, pressed latex frame
               painted by StickerCanvas above the canvas */}
           <div
-            className="relative h-[420px] overflow-hidden rounded-lg border border-border min-[900px]:h-auto min-[900px]:min-h-[320px] min-[900px]:flex-1"
+            className={cn(
+              "relative overflow-hidden",
+              fullscreen
+                ? "h-full flex-1"
+                : "h-[420px] rounded-lg border border-border min-[900px]:h-auto min-[900px]:min-h-[320px] min-[900px]:flex-1",
+            )}
             onDragOver={(e) => {
               e.preventDefault()
               setDragging(true)
@@ -348,16 +441,46 @@ export default function App() {
               </p>
             </div>
             <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-background neu-surface px-3 py-1.5 text-xs text-muted-foreground shadow-neu-raised-sm">
-              左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
+              {fullscreen ? (
+                <>
+                  {/* touch can't peel or wheel: one-finger drag only tilts */}
+                  <span className="pointer-fine:hidden">
+                    单指拖动旋转 · 右上角退出全屏
+                  </span>
+                  <span className="hidden pointer-fine:inline">
+                    左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
+                  </span>
+                </>
+              ) : (
+                "左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸"
+              )}
             </span>
           </div>
         </section>
       </main>
       {/* footer: name + version left, developer right */}
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line">
+      <footer
+        className={cn(
+          "flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-5 py-2 text-xs text-muted-foreground shadow-neu-line",
+          fullscreen && "hidden",
+        )}
+      >
         <span>HoloSticker v{pkg.version}</span>
         <span>开发者:Veyr</span>
       </footer>
+      {/* fullscreen preview: chrome is hidden, so the exit button floats.
+          Larger hit target on phones; safe-area aware for notches. */}
+      {fullscreen && (
+        <button
+          type="button"
+          aria-label="退出全屏"
+          title="退出全屏"
+          onClick={() => void toggleFullscreen()}
+          className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-20 flex size-10 items-center justify-center rounded-md bg-background neu-surface text-muted-foreground shadow-neu-raised-sm transition-[color,box-shadow] hover:text-apricot active:shadow-neu-pressed-sm sm:size-8"
+        >
+          <Minimize className="size-4" aria-hidden />
+        </button>
+      )}
       <GifExportDialog
         open={gifDialogOpen}
         onOpenChange={(o) => {
