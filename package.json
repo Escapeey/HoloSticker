@@ -1,13 +1,13 @@
 {
   "name": "holosticker",
   "private": true,
-  "version": "0.13.1",
+  "version": "0.13.2",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "vite --config config/vite.config.ts",
+    "build": "tsc -b && vite build --config config/vite.config.ts",
+    "lint": "oxlint -c config/oxlint.json",
+    "preview": "vite preview --config config/vite.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

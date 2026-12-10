@@ -29,7 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # subpath base ONLY for the Pages build; vite.config.ts keeps the
+      # subpath base ONLY for the Pages build; config/vite.config.ts keeps the
       # default '/' so local dev and the LAN nginx root hosting (8081) work
       - run: npm run build -- --base=/HoloSticker/
       - uses: actions/configure-pages@v5
