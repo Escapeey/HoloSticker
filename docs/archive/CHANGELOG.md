@@ -637,3 +637,19 @@
   | `7758fe3` | 2026-12-10 16:30 | feat: 自动展示——手动 / 自动切换，全息扫光与 8 向揭起再贴合（v0.14.0） |
 - **版本 commit 位置总结**：v0.14.0 = feat commit `7758fe3` + 本 hash 回填 commit；tag `v0.14.0` 打在版本最后一个 commit（回填 commit）上，`git show v0.14.0` 可定位。
 - **关键决策**：展示状态独立于 `StickerSettings`（预览行为，不是贴纸属性，导出不受影响）；动画复用导出的时间线（`gifPeelPose`、扫光倾斜轨迹），保证「所见即所导」；自动模式停用指针手势但保留滚轮调尺寸；切换模式做 280 ms 缓动而不是硬切；进入自动时揭起归零；新增面向用户的能力走中版本。
+
+---
+
+## v0.14.1 — 删除图标资源文件
+
+- **时间点**（UTC+8）：
+  - 2026-12-10 16:33–16:38 用户指出「删除浏览器标签页图标」指的是 `dist/` 里仍在的图标文件（v0.12.1 只删了 `index.html` 的声明）：`git rm` 删除 `public/favicon.png`、`public/icon-192.png`、`public/icon-512.png`、`public/apple-touch-icon.png`、`public/icons.svg`，`index.html` 去掉最后一条 `<link rel="apple-touch-icon">`；重新构建后 `dist/` 顶层只剩 `assets/`、`index.html`、`og.png`、`presets/`；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.14.1、撰写变更文档 v0-14-1.md；
+  - 2026-12-10 16:40 chore 提交（含变更文档 v0-14-1.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-14-1.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-10 16:40 | chore: 删除图标资源文件（v0.14.1） |
+- **版本 commit 位置总结**：v0.14.1 = chore commit `PENDING` + 本 hash 回填 commit；tag `v0.14.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.14.1` 可定位。
+- **关键决策**：5 个图标文件一并删除（含 iOS 主屏图标与无引用的 `icons.svg`），并去掉残余声明；`og.png`（分享预览图）与 `presets/` 保留；资源清理走 patch。
