@@ -650,6 +650,6 @@
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-10 16:40 | chore: 删除图标资源文件（v0.14.1） |
-- **版本 commit 位置总结**：v0.14.1 = chore commit `PENDING` + 本 hash 回填 commit；tag `v0.14.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.14.1` 可定位。
+  | `4dc62f3` | 2026-12-10 16:40 | chore: 删除图标资源文件（v0.14.1） |
+- **版本 commit 位置总结**：v0.14.1 = chore commit `4dc62f3` + 本 hash 回填 commit；tag `v0.14.1` 打在版本最后一个 commit（回填 commit）上，`git show v0.14.1` 可定位。
 - **关键决策**：5 个图标文件一并删除（含 iOS 主屏图标与无引用的 `icons.svg`），并去掉残余声明；`og.png`（分享预览图）与 `presets/` 保留；资源清理走 patch。
