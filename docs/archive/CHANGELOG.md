@@ -564,12 +564,12 @@
 
 - **时间点**（UTC+8）：
   - 2026-12-10 14:25–14:43 用户要求「把项目架构整理一下，不要在项目根目录下出现这么多单个文件，都放到文件夹中吧」：`git mv` 把 `vite.config.ts`、`tsconfig.app.json`、`tsconfig.node.json`、`.oxlintrc.json`、`components.json` 移入 `config/`（`config/oxlint.json`），并调整别名、`tsBuildInfoFile`、`paths`、`include`、`$schema` 的相对路径；根 `tsconfig.json` 的 `references` 指向 `config/`；`package.json` 脚本加 `--config config/vite.config.ts` 与 `-c config/oxlint.json`；Pages 工作流注释同步；根目录文件 13 → 8；复验 `npx tsc -b`、`npm run build`、`npm run lint`、`npm run dev`（HTTP 200，`@` 别名解析正常）、`npm run build -- --base=/HoloSticker/`（产物 `/HoloSticker/assets/...`）；版本号 → 0.13.2、撰写变更文档 v0-13-2.md；
-  - 2026-12-10 14:46 chore 提交（含变更文档 v0-13-2.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+  - 2026-12-10 14:45 chore 提交（含变更文档 v0-13-2.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
 - **回溯点文档**：`docs/archive/version/v0-13-2.md`
   （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-10 14:46 | chore: 工具配置移入 config/，根目录文件 13 → 8（v0.13.2） |
-- **版本 commit 位置总结**：v0.13.2 = chore commit `PENDING` + 本 hash 回填 commit；tag `v0.13.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.2` 可定位。
+  | `acaa848` | 2026-12-10 14:45 | chore: 工具配置移入 config/，根目录文件 13 → 8（v0.13.2） |
+- **版本 commit 位置总结**：v0.13.2 = chore commit `acaa848` + 本 hash 回填 commit；tag `v0.13.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.2` 可定位。
 - **关键决策**：移动而非复制（保留 git 历史）；根 `tsconfig.json` 保留，作为 `tsc -b` 与编辑器别名入口；README / LICENSE / CLAUDE.md / package*.json / index.html / .gitignore 按各自工具约定留在根目录；npm 脚本显式传 `--config` / `-c`，`npx tsc -b` 不变；不改运行时行为，走 patch。
