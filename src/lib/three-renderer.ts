@@ -137,13 +137,52 @@ out vec3 vWorldPos;
 out float vAO;
 uniform float uCurlH;
 uniform float uLift; // layer offset along the surface normal
+// peel + bow: the plane bends on the GPU, so a drag costs no per-frame JS
+uniform vec2 uAspect;        // sx, sy: sticker aspect fit inside the unit plane
+uniform vec2 uPeelDir;       // unit direction the peel travels (from the corner in)
+uniform float uFoldC;        // fold line position along uPeelDir
+uniform float uPeelR;        // curl radius
+uniform float uPeelCone;     // 0 on edges, 1 on diagonals
+uniform float uPeelQc;       // peel corner offset along the perpendicular axis
+uniform float uPeelMaxTheta; // total fold-back angle
+uniform float uPeelActive;   // 1 while anything is peeled
+
+vec3 peelDeform(vec2 p) {
+  float ext = 0.5 * length(uAspect);
+  vec2 perp = vec2(-uPeelDir.y, uPeelDir.x);
+  float c = -dot(p, uPeelDir); // distance toward the peel corner
+  float u = c - uFoldC;
+  vec2 xy = p;
+  float z = 0.0;
+  if (uPeelActive > 0.5 && u > 0.0) {
+    float lq = abs(dot(p, perp) - uPeelQc) / ext;
+    // smooth cone falloff: zero slope at the centerline, no hard clamp
+    float rEff = uPeelR * (0.55 + uPeelCone * ((1.15 * lq * lq) / (lq + 0.45)));
+    // graded hinge rotation: the bend saturates, so curvature
+    // concentrates at the fold and the flap tail stays flat
+    float theta = uPeelMaxTheta * (1.0 - exp(-u / rEff));
+    float newC = uFoldC + u * cos(theta);
+    z = u * sin(theta);
+    xy = p - uPeelDir * (newC - c);
+  }
+  // gentle overall bow so the sticker doesn't look laser-flat
+  vec2 b = p / (uAspect * 0.5);
+  z += 0.05 * (1.0 - 0.5 * b.x * b.x - 0.5 * b.y * b.y);
+  return vec3(xy, z);
+}
+
 void main() {
   vUv = uv;
-  vNormal = normalize(mat3(modelMatrix) * normal);
-  vec3 p = position + normal * uLift;
-  vec4 wp = modelMatrix * vec4(p, 1.0);
+  vec2 p = position.xy * uAspect;
+  vec3 d0 = peelDeform(p);
+  // surface normal from the deformation's Jacobian (finite differences)
+  float e = 0.001;
+  vec3 n = normalize(cross(peelDeform(p + vec2(e, 0.0)) - d0,
+                           peelDeform(p + vec2(0.0, e)) - d0));
+  vNormal = normalize(mat3(modelMatrix) * n);
+  vec4 wp = modelMatrix * vec4(d0 + n * uLift, 1.0);
   vWorldPos = wp.xyz;
-  vAO = clamp(position.z / max(uCurlH, 1e-4), 0.0, 1.0);
+  vAO = clamp(d0.z / max(uCurlH, 1e-4), 0.0, 1.0);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`
 
@@ -527,10 +566,20 @@ export class HoloRenderer {
         uPeelOn: { value: 0 },
         uLight: { value: new THREE.Vector2(0.65, 0.7) },
         uCurlH: { value: 0.1 },
+        uAspect: { value: new THREE.Vector2(1, 1) },
+        uPeelDir: { value: new THREE.Vector2(1, 0) },
+        uFoldC: { value: 0 },
+        uPeelR: { value: 0.2 },
+        uPeelCone: { value: 0 },
+        uPeelQc: { value: 0 },
+        uPeelMaxTheta: { value: 0 },
+        uPeelActive: { value: 0 },
       },
     })
 
     this.mesh = new THREE.Mesh(this.geometry, this.material)
+    // the GPU bends the plane beyond its CPU bounds (peel, fly-off)
+    this.mesh.frustumCulled = false
     this.scene.add(this.mesh)
 
     // soft blob shadow under the sticker
@@ -756,6 +805,7 @@ export class HoloRenderer {
           },
         })
         const lmesh = new THREE.Mesh(this.geometry, lmat)
+        lmesh.frustumCulled = false
         // remember the preset's holo level so render() can scale it by
         // the global intensity (a matte global must stay matte)
         lmesh.userData.presetHolo = preset.uHolo
@@ -766,7 +816,11 @@ export class HoloRenderer {
     }
   }
 
-  /** Bend the plane: gentle bow + cylinder page-curl for the peel. */
+  /**
+   * Peel + bow as shader uniforms: the vertex shader bends the plane on the
+   * GPU (position, and normal by finite differences), so a drag costs no
+   * per-frame JS or buffer uploads.
+   */
   private updateGeometry(s: StickerSettings) {
     const aspect = this.mapAspect
     const key = `${s.peelAmount}|${s.peelDirection}|${s.curl}|${aspect}`
@@ -774,112 +828,25 @@ export class HoloRenderer {
     this.geomKey = key
 
     const ang = peelAngles[s.peelDirection]
-    const d = new THREE.Vector2(Math.cos(ang), Math.sin(ang))
-    const pos = this.geometry.attributes.position
+    const dx = Math.cos(ang)
+    const dy = Math.sin(ang)
     const sx = aspect >= 1 ? 1 : aspect
     const sy = aspect >= 1 ? 1 / aspect : 1
-
     const ext = 0.5 * Math.hypot(sx, sy)
-    const foldC = ext - s.peelAmount * 2 * ext
-    const r = Math.max(s.curl, 0.02) * 2.2
-    // conical bend: tighter near the peel corner, opening outward
-    const perp = new THREE.Vector2(-d.y, d.x)
-    const corner = new THREE.Vector2(
-      Math.sign(-d.x) * sx * 0.5,
-      Math.sign(-d.y) * sy * 0.5,
-    )
-    const qc = corner.x * perp.x + corner.y * perp.y
-    const cone = 2 * Math.abs(d.x * d.y) // 1 on diagonals, 0 on edges
+    // peel corner offset along the perpendicular axis (conical bend: tighter
+    // near that corner, opening outward)
+    const qc = Math.sign(-dx) * sx * 0.5 * -dy + Math.sign(-dy) * sy * 0.5 * dx
+    const u = this.material.uniforms
+    ;(u.uAspect.value as THREE.Vector2).set(sx, sy)
+    ;(u.uPeelDir.value as THREE.Vector2).set(dx, dy)
+    u.uFoldC.value = ext - s.peelAmount * 2 * ext
+    u.uPeelR.value = Math.max(s.curl, 0.02) * 2.2
+    u.uPeelCone.value = 2 * Math.abs(dx * dy) // 1 on diagonals, 0 on edges
+    u.uPeelQc.value = qc
     // total fold-back angle: deepens slightly as the peel progresses
-    const maxTheta = Math.PI * (0.55 + 0.28 * s.peelAmount)
-
-    // A drag changes the peel every frame, so this loop is the hot path
-    // (161 x 161 vertices): write straight into the typed array.
-    const arr = pos.array as Float32Array
-    const n = SEGS + 1
-    const dx = d.x
-    const dy = d.y
-    const px = perp.x
-    const py = perp.y
-    const peeling = s.peelAmount > 0.001
-    for (let row = 0; row < n; row++) {
-      const uy = (0.5 - row / SEGS) * sy
-      const by = (uy / (sy * 0.5)) ** 2
-      for (let col = 0; col < n; col++) {
-        const ux = (col / SEGS - 0.5) * sx
-        const bx = (ux / (sx * 0.5)) ** 2
-        let x = ux
-        let y = uy
-        let z = 0
-        const c = -(ux * dx + uy * dy) // distance toward the peel corner
-        const u = c - foldC
-        if (peeling && u > 0) {
-          const lq = Math.abs(ux * px + uy * py - qc) / ext
-          // smooth cone falloff: zero slope at the centerline (no crease),
-          // no hard clamp
-          const rEff = r * (0.55 + cone * ((1.15 * lq * lq) / (lq + 0.45)))
-          // graded hinge rotation: the bend saturates, so curvature
-          // concentrates at the fold and the flap tail stays flat
-          const theta = maxTheta * (1 - Math.exp(-u / rEff))
-          const newC = foldC + u * Math.cos(theta)
-          z = u * Math.sin(theta)
-          const shift = newC - c
-          x -= dx * shift
-          y -= dy * shift
-        }
-        // gentle overall bow so the sticker doesn't look laser-flat
-        z += 0.05 * (1 - 0.5 * bx - 0.5 * by)
-        const o = (row * n + col) * 3
-        arr[o] = x
-        arr[o + 1] = y
-        arr[o + 2] = z
-      }
-    }
-    pos.needsUpdate = true
-    this.computeGridNormals()
-    this.material.uniforms.uCurlH.value = Math.max(0.15, ext * 0.7)
-  }
-
-  /**
-   * Smooth vertex normals for the bent grid, written straight into the
-   * normal attribute. Same result as BufferGeometry.computeVertexNormals(),
-   * without its per-vertex accessor overhead — this runs on every drag frame.
-   */
-  private computeGridNormals() {
-    const pos = this.geometry.attributes.position.array as Float32Array
-    const nor = this.geometry.attributes.normal.array as Float32Array
-    const idx = this.geometry.index!.array
-    nor.fill(0)
-    for (let t = 0; t < idx.length; t += 3) {
-      const a = idx[t] * 3
-      const b = idx[t + 1] * 3
-      const c = idx[t + 2] * 3
-      const abx = pos[b] - pos[a]
-      const aby = pos[b + 1] - pos[a + 1]
-      const abz = pos[b + 2] - pos[a + 2]
-      const acx = pos[c] - pos[a]
-      const acy = pos[c + 1] - pos[a + 1]
-      const acz = pos[c + 2] - pos[a + 2]
-      const nx = aby * acz - abz * acy
-      const ny = abz * acx - abx * acz
-      const nz = abx * acy - aby * acx
-      nor[a] += nx
-      nor[a + 1] += ny
-      nor[a + 2] += nz
-      nor[b] += nx
-      nor[b + 1] += ny
-      nor[b + 2] += nz
-      nor[c] += nx
-      nor[c + 1] += ny
-      nor[c + 2] += nz
-    }
-    for (let i = 0; i < nor.length; i += 3) {
-      const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1
-      nor[i] /= l
-      nor[i + 1] /= l
-      nor[i + 2] /= l
-    }
-    this.geometry.attributes.normal.needsUpdate = true
+    u.uPeelMaxTheta.value = Math.PI * (0.55 + 0.28 * s.peelAmount)
+    u.uPeelActive.value = s.peelAmount > 0.001 ? 1 : 0
+    u.uCurlH.value = Math.max(0.15, ext * 0.7)
   }
 
   /**

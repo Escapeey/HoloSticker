@@ -573,3 +573,19 @@
   | `acaa848` | 2026-12-10 14:45 | chore: 工具配置移入 config/，根目录文件 13 → 8（v0.13.2） |
 - **版本 commit 位置总结**：v0.13.2 = chore commit `acaa848` + 本 hash 回填 commit；tag `v0.13.2` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.2` 可定位。
 - **关键决策**：移动而非复制（保留 git 历史）；根 `tsconfig.json` 保留，作为 `tsc -b` 与编辑器别名入口；README / LICENSE / CLAUDE.md / package*.json / index.html / .gitignore 按各自工具约定留在根目录；npm 脚本显式传 `--config` / `-c`，`npx tsc -b` 不变；不改运行时行为，走 patch。
+
+---
+
+## v0.13.3 — 揭起形变移到顶点着色器（GPU）
+
+- **时间点**（UTC+8）：
+  - 2026-12-10 11:25–11:40 用户要求「再流畅一些」：v0.13.1 后拖动揭起每帧的 JS 只剩几何重算；`three-renderer.ts` 顶点着色器新增 `peelDeform`（折叠线、锥形卷曲、饱和铰链、微拱，与原 CPU 公式逐项对应），法线改为有限差分，`updateGeometry` 只写 8 个新 uniform，删除 `computeGridNormals`，主网格与三层网格关闭视锥剔除；像素对比（同一段拖动，860×632）：右上 89% / 21%、左侧 76% 三个状态平均绝对差 0.005–0.015（0–255），差值 > 8 的像素 ≤ 0.017%，截图并排无差别；`tsc -b` + `vite build` + lint 通过（仅既有警告）；版本号 → 0.13.3、撰写变更文档 v0-13-3.md；
+  - 2026-12-10 14:47 fix 提交（含变更文档 v0-13-3.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-13-3.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-10 14:47 | fix: 揭起形变移到顶点着色器，拖动每帧零几何 JS（v0.13.3） |
+- **版本 commit 位置总结**：v0.13.3 = fix commit `PENDING` + 本 hash 回填 commit；tag `v0.13.3` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.3` 可定位。
+- **关键决策**：形变公式逐项照搬，只改变「谁来算」；法线用有限差分求点法线（与原平均法线的差异经像素对比确认可忽略）；uniform 对象在主网格与三层网格间共享；关闭视锥剔除以免 GPU 弯曲后的形状被误剔除；片段着色器、导出、交互不动；性能优化走 patch。
