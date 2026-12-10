@@ -605,3 +605,19 @@
   | `120aa63` | 2026-12-10 14:58 | docs: LICENSE 追加本工程版权声明（v0.13.4） |
 - **版本 commit 位置总结**：v0.13.4 = docs commit `120aa63` + 本 hash 回填 commit；tag `v0.13.4` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.4` 可定位。
 - **关键决策**：只追加、不替换——原版权行与 MIT 条款是上游许可的要求，原样保留；追加一行声明本工程改动的版权；署名与年份按用户指定（Veyr / 2026）；许可文件改动走 patch。
+
+---
+
+## v0.13.5 — 三个配置文件的新提交（仅追加空行）
+
+- **时间点**（UTC+8）：
+  - 2026-12-10 15:35–15:40 用户要求对 `package-lock.json`、`.changeset/`、`.gitignore` 提一个新提交（做法：加空格或换行）：在 `package-lock.json`、`.gitignore`、`.changeset/config.json`、`.changeset/README.md` 末尾各追加一个空行（CRLF）；`git diff --stat` 为 4 个文件各 +1 行，两个 JSON `JSON.parse` 通过；版本号 → 0.13.5、撰写变更文档 v0-13-5.md；
+  - 2026-12-10 15:42 chore 提交（含变更文档 v0-13-5.md）；随后回填本日志，docs 提交并打 tag（未推送，待用户决定）。
+- **回溯点文档**：`docs/archive/version/v0-13-5.md`
+  （改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点）
+- **git commit 信息**：
+  | commit | 时间 | message |
+  | --- | --- | --- |
+  | `PENDING` | 2026-12-10 15:42 | chore: 更新工程配置文件（v0.13.5） |
+- **版本 commit 位置总结**：v0.13.5 = chore commit `PENDING` + 本 hash 回填 commit；tag `v0.13.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.5` 可定位。
+- **关键决策**：按用户指定只做空白改动、不改内容、不改写历史；追加位置在文件末尾（对 `.gitignore` 与 JSON 均无语义影响）；提交信息用本工程自己的措辞；走 patch。
