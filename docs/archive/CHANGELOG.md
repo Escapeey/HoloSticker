@@ -618,6 +618,6 @@
 - **git commit 信息**：
   | commit | 时间 | message |
   | --- | --- | --- |
-  | `PENDING` | 2026-12-10 15:42 | chore: 更新工程配置文件（v0.13.5） |
-- **版本 commit 位置总结**：v0.13.5 = chore commit `PENDING` + 本 hash 回填 commit；tag `v0.13.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.5` 可定位。
+  | `d68b984` | 2026-12-10 15:42 | chore: 更新工程配置文件（v0.13.5） |
+- **版本 commit 位置总结**：v0.13.5 = chore commit `d68b984` + 本 hash 回填 commit；tag `v0.13.5` 打在版本最后一个 commit（回填 commit）上，`git show v0.13.5` 可定位。
 - **关键决策**：按用户指定只做空白改动、不改内容、不改写历史；追加位置在文件末尾（对 `.gitignore` 与 JSON 均无语义影响）；提交信息用本工程自己的措辞；走 patch。
