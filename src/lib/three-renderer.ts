@@ -793,37 +793,93 @@ export class HoloRenderer {
     // total fold-back angle: deepens slightly as the peel progresses
     const maxTheta = Math.PI * (0.55 + 0.28 * s.peelAmount)
 
-    for (let i = 0; i < pos.count; i++) {
-      const ux = ((i % (SEGS + 1)) / SEGS - 0.5) * sx
-      const uy = (0.5 - Math.floor(i / (SEGS + 1)) / SEGS) * sy
-      let x = ux
-      let y = uy
-      let z = 0
-      const c = -(ux * d.x + uy * d.y) // distance toward the peel corner
-      const u = c - foldC
-      if (s.peelAmount > 0.001 && u > 0) {
-        const lq = Math.abs(ux * perp.x + uy * perp.y - qc) / ext
-        // smooth cone falloff: zero slope at the centerline (no crease),
-        // no hard clamp
-        const rEff = r * (0.55 + cone * ((1.15 * lq * lq) / (lq + 0.45)))
-        // graded hinge rotation: the bend saturates, so curvature
-        // concentrates at the fold and the flap tail stays flat
-        const theta = maxTheta * (1 - Math.exp(-u / rEff))
-        const newC = foldC + u * Math.cos(theta)
-        z = u * Math.sin(theta)
-        const shift = newC - c
-        x -= d.x * shift
-        y -= d.y * shift
-      }
-      // gentle overall bow so the sticker doesn't look laser-flat
-      const bx = (ux / (sx * 0.5)) ** 2
+    // A drag changes the peel every frame, so this loop is the hot path
+    // (161 x 161 vertices): write straight into the typed array.
+    const arr = pos.array as Float32Array
+    const n = SEGS + 1
+    const dx = d.x
+    const dy = d.y
+    const px = perp.x
+    const py = perp.y
+    const peeling = s.peelAmount > 0.001
+    for (let row = 0; row < n; row++) {
+      const uy = (0.5 - row / SEGS) * sy
       const by = (uy / (sy * 0.5)) ** 2
-      z += 0.05 * (1 - 0.5 * bx - 0.5 * by)
-      pos.setXYZ(i, x, y, z)
+      for (let col = 0; col < n; col++) {
+        const ux = (col / SEGS - 0.5) * sx
+        const bx = (ux / (sx * 0.5)) ** 2
+        let x = ux
+        let y = uy
+        let z = 0
+        const c = -(ux * dx + uy * dy) // distance toward the peel corner
+        const u = c - foldC
+        if (peeling && u > 0) {
+          const lq = Math.abs(ux * px + uy * py - qc) / ext
+          // smooth cone falloff: zero slope at the centerline (no crease),
+          // no hard clamp
+          const rEff = r * (0.55 + cone * ((1.15 * lq * lq) / (lq + 0.45)))
+          // graded hinge rotation: the bend saturates, so curvature
+          // concentrates at the fold and the flap tail stays flat
+          const theta = maxTheta * (1 - Math.exp(-u / rEff))
+          const newC = foldC + u * Math.cos(theta)
+          z = u * Math.sin(theta)
+          const shift = newC - c
+          x -= dx * shift
+          y -= dy * shift
+        }
+        // gentle overall bow so the sticker doesn't look laser-flat
+        z += 0.05 * (1 - 0.5 * bx - 0.5 * by)
+        const o = (row * n + col) * 3
+        arr[o] = x
+        arr[o + 1] = y
+        arr[o + 2] = z
+      }
     }
     pos.needsUpdate = true
-    this.geometry.computeVertexNormals()
+    this.computeGridNormals()
     this.material.uniforms.uCurlH.value = Math.max(0.15, ext * 0.7)
+  }
+
+  /**
+   * Smooth vertex normals for the bent grid, written straight into the
+   * normal attribute. Same result as BufferGeometry.computeVertexNormals(),
+   * without its per-vertex accessor overhead — this runs on every drag frame.
+   */
+  private computeGridNormals() {
+    const pos = this.geometry.attributes.position.array as Float32Array
+    const nor = this.geometry.attributes.normal.array as Float32Array
+    const idx = this.geometry.index!.array
+    nor.fill(0)
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3
+      const b = idx[t + 1] * 3
+      const c = idx[t + 2] * 3
+      const abx = pos[b] - pos[a]
+      const aby = pos[b + 1] - pos[a + 1]
+      const abz = pos[b + 2] - pos[a + 2]
+      const acx = pos[c] - pos[a]
+      const acy = pos[c + 1] - pos[a + 1]
+      const acz = pos[c + 2] - pos[a + 2]
+      const nx = aby * acz - abz * acy
+      const ny = abz * acx - abx * acz
+      const nz = abx * acy - aby * acx
+      nor[a] += nx
+      nor[a + 1] += ny
+      nor[a + 2] += nz
+      nor[b] += nx
+      nor[b + 1] += ny
+      nor[b + 2] += nz
+      nor[c] += nx
+      nor[c + 1] += ny
+      nor[c + 2] += nz
+    }
+    for (let i = 0; i < nor.length; i += 3) {
+      const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1
+      nor[i] /= l
+      nor[i + 1] /= l
+      nor[i + 2] /= l
+    }
+    this.geometry.attributes.normal.needsUpdate = true
   }
 
   /**

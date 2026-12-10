@@ -70,7 +70,26 @@ export function StickerCanvas({
     latched: number | null
     lastAmount: number
     lastDir: PeelDirection
+    // performance.now() of the last throttled sync to React state
+    lastSync: number
   } | null>(null)
+  // live peel pose while dragging: the draw loop reads it directly, so a
+  // drag never waits on React state (no re-render per pointer move)
+  const liveRef = useRef<{ amount: number; dir: PeelDirection } | null>(null)
+  const settingsRef = useRef(settings)
+  useEffect(() => {
+    settingsRef.current = settings
+    // committed settings caught up with the drag's final pose: hand over
+    const live = liveRef.current
+    if (
+      live &&
+      !peelRef.current &&
+      live.amount === settings.peelAmount &&
+      live.dir === settings.peelDirection
+    ) {
+      liveRef.current = null
+    }
+  }, [settings])
   const [dragging, setDragging] = useState(false)
 
   const applyTilt = (x: number, y: number) => {
@@ -82,9 +101,22 @@ export function StickerCanvas({
 
   const endDrag = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!dragRef.current && !peelRef.current) return
+    const p = peelRef.current
     dragRef.current = null
     peelRef.current = null
     setDragging(false)
+    if (p) {
+      // commit the final pose; the live ref hands over once React catches up
+      const committed = settingsRef.current
+      if (
+        committed.peelAmount === p.lastAmount &&
+        committed.peelDirection === p.lastDir
+      ) {
+        liveRef.current = null
+      } else {
+        onChange({ peelAmount: p.lastAmount, peelDirection: p.lastDir })
+      }
+    }
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
@@ -154,12 +186,19 @@ export function StickerCanvas({
         canvas.width = w
         canvas.height = h
       }
-      renderer.render({ settings, imgAspect })
+      const live = liveRef.current
+      const base = settingsRef.current
+      renderer.render({
+        settings: live
+          ? { ...base, peelAmount: live.amount, peelDirection: live.dir }
+          : base,
+        imgAspect,
+      })
       raf = requestAnimationFrame(draw)
     }
     draw()
     return () => cancelAnimationFrame(raf)
-  }, [settings, imgAspect, image])
+  }, [imgAspect, image])
 
   return (
     <div
@@ -185,19 +224,25 @@ export function StickerCanvas({
           if (peelDrag) {
             // start from the current peel so pressing never jumps; the
             // direction is locked while anything is lifted
+            const from = liveRef.current ?? {
+              amount: settings.peelAmount,
+              dir: settings.peelDirection,
+            }
             peelRef.current = {
               x0: e.clientX,
               y0: e.clientY,
-              a0: settings.peelAmount,
-              dir: settings.peelAmount > 0 ? settings.peelDirection : null,
+              a0: from.amount,
+              dir: from.amount > 0 ? from.dir : null,
               diag: Math.max(
                 1,
                 rendererRef.current?.getStickerDiagonalPx() ?? 1,
               ),
               latched: null,
-              lastAmount: settings.peelAmount,
-              lastDir: settings.peelDirection,
+              lastAmount: from.amount,
+              lastDir: from.dir,
+              lastSync: 0,
             }
+            liveRef.current = { amount: from.amount, dir: from.dir }
           } else {
             dragRef.current = {
               x: e.clientX,
@@ -237,11 +282,8 @@ export function StickerCanvas({
               // switches mid-drag.
               const ang = (peelDirs.indexOf(p.dir) * Math.PI) / 4
               const proj = dx * Math.cos(ang) + dy * Math.sin(ang)
-              amount =
-                Math.round(
-                  Math.max(0, Math.min(0.9, p.a0 - (proj / p.diag) * 0.9)) *
-                    100,
-                ) / 100
+              // continuous amount: no rounding, so slow drags don't tick
+              amount = Math.max(0, Math.min(0.9, p.a0 - (proj / p.diag) * 0.9))
               if (amount !== p.a0 && (amount === 0 || amount === 0.9)) {
                 // reached an endpoint: latch so the rest of this drag can
                 // neither cross over to the opposite side nor undo it
@@ -252,7 +294,14 @@ export function StickerCanvas({
             if (amount !== p.lastAmount || dirChanged) {
               p.lastAmount = amount
               if (p.dir !== null) p.lastDir = p.dir
-              onChange({ peelAmount: amount, peelDirection: p.lastDir })
+              // drive the renderer directly; React state only follows a few
+              // times a second (status pill) and on release
+              liveRef.current = { amount, dir: p.lastDir }
+              const now = performance.now()
+              if (now - p.lastSync > 100) {
+                p.lastSync = now
+                onChange({ peelAmount: amount, peelDirection: p.lastDir })
+              }
             }
             return
           }
