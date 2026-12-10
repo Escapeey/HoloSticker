@@ -92,6 +92,24 @@ export const defaultSettings: StickerSettings = {
   exportSize: 2048,
 }
 
+/** Automatic showcase played on the canvas instead of manual gestures. */
+export type ShowcaseAnim = "sweep" | "peel"
+
+export interface ShowcaseSettings {
+  /** manual gestures, or the automatic showcase loop */
+  mode: "manual" | "auto"
+  /** which animation plays in auto mode (the same two as the GIF / video export) */
+  anim: ShowcaseAnim
+  /** corner or side the showcase peel lifts (auto + peel only) */
+  direction: PeelDirection
+}
+
+export const defaultShowcase: ShowcaseSettings = {
+  mode: "manual",
+  anim: "sweep",
+  direction: "top-right",
+}
+
 export const peelAngles: Record<PeelDirection, number> = {
   // angle of the direction the peel travels (from corner into the sticker)
   "top-right": (225 * Math.PI) / 180,

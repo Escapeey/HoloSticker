@@ -19,7 +19,12 @@ import { StickerCanvas } from "@/components/StickerCanvas"
 import { loadImageFile } from "@/lib/load-image"
 import { cn } from "@/lib/utils"
 import type { HoloRenderer } from "@/lib/three-renderer"
-import { defaultSettings, type StickerSettings } from "@/lib/settings"
+import {
+  defaultSettings,
+  defaultShowcase,
+  type ShowcaseSettings,
+  type StickerSettings,
+} from "@/lib/settings"
 import pkg from "../package.json"
 
 export default function App() {
@@ -32,6 +37,7 @@ export default function App() {
   const [gifDialogOpen, setGifDialogOpen] = useState(false)
   const [gifResult, setGifResult] = useState<AnimResult | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [showcase, setShowcase] = useState<ShowcaseSettings>(defaultShowcase)
   const [dark, setDark] = useState(
     () =>
       (localStorage.getItem("holosticker-theme") ??
@@ -44,6 +50,18 @@ export default function App() {
     document.documentElement.classList.toggle("dark", dark)
     localStorage.setItem("holosticker-theme", dark ? "dark" : "light")
   }, [dark])
+
+  const handleShowcase = useCallback(
+    (patch: Partial<ShowcaseSettings>) =>
+      setShowcase((s) => ({ ...s, ...patch })),
+    [],
+  )
+
+  // the showcase plays from a flat sticker, and manual mode resumes flat
+  useEffect(() => {
+    if (showcase.mode !== "auto") return
+    setSettings((s) => (s.peelAmount === 0 ? s : { ...s, peelAmount: 0 }))
+  }, [showcase.mode])
 
   // "D" toggles dark mode
   useEffect(() => {
@@ -291,8 +309,10 @@ export default function App() {
         {!fullscreen && (
           <Sidebar
             settings={settings}
+            showcase={showcase}
             imageName={imageName}
             onChange={patch}
+            onShowcaseChange={handleShowcase}
             onUpload={handleUpload}
             onRemove={handleRemoveImage}
             onReset={() => setSettings(defaultSettings)}
@@ -426,6 +446,7 @@ export default function App() {
               image={image}
               imgAspect={imgAspect}
               settings={settings}
+              showcase={showcase}
               onChange={patch}
               onRendererReady={handleRendererReady}
             />
@@ -449,6 +470,13 @@ export default function App() {
                   </span>
                   <span className="hidden pointer-fine:inline">
                     左键拖动揭起 · 中键拖动旋转 · 滚轮调尺寸
+                  </span>
+                </>
+              ) : showcase.mode === "auto" ? (
+                <>
+                  <span className="pointer-fine:hidden">自动展示中</span>
+                  <span className="hidden pointer-fine:inline">
+                    自动展示中 · 滚轮调尺寸
                   </span>
                 </>
               ) : (

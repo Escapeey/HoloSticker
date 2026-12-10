@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react"
-import { HoloRenderer } from "@/lib/three-renderer"
-import type { PeelDirection, StickerSettings } from "@/lib/settings"
+import { HoloRenderer, gifPeelPose } from "@/lib/three-renderer"
+import type {
+  PeelDirection,
+  ShowcaseSettings,
+  StickerSettings,
+} from "@/lib/settings"
 import { cn } from "@/lib/utils"
 
 interface Props {
   image: ImageBitmap | null
   imgAspect: number
   settings: StickerSettings
+  showcase: ShowcaseSettings
   onChange: (patch: Partial<StickerSettings>) => void
   onRendererReady: (r: HoloRenderer) => void
 }
@@ -29,6 +34,19 @@ const peelDirs: PeelDirection[] = [
   "top-right",
 ]
 
+// showcase loop lengths, same as the video export at 1x speed
+const SWEEP_MS = 2400
+const PEEL_MS = 2880
+// manual <-> showcase switches ease from the pose on screen instead of snapping
+const BLEND_MS = 280
+
+// what the renderer shows: peel amount, peel side, fly-off (0..1)
+interface Pose {
+  amount: number
+  dir: PeelDirection
+  fly: number
+}
+
 const bgClass: Record<StickerSettings["background"], string> = {
   transparent:
     "bg-[length:24px_24px] bg-[image:repeating-conic-gradient(oklch(0.93_0.015_92)_0%_25%,oklch(0.97_0.01_92)_0%_50%)] dark:bg-[image:repeating-conic-gradient(oklch(0.25_0.015_80)_0%_25%,oklch(0.3_0.015_80)_0%_50%)]",
@@ -40,6 +58,7 @@ export function StickerCanvas({
   image,
   imgAspect,
   settings,
+  showcase,
   onChange,
   onRendererReady,
 }: Props) {
@@ -90,6 +109,39 @@ export function StickerCanvas({
       liveRef.current = null
     }
   }, [settings])
+
+  // showcase: the draw loop reads it from a ref. Mode / animation changes
+  // restart the timeline and ease from whatever pose is on screen.
+  const showcaseRef = useRef(showcase)
+  const showcaseStartRef = useRef(0)
+  const lastPoseRef = useRef<Pose | null>(null)
+  const blendRef = useRef<{ t0: number; amount: number; fly: number } | null>(
+    null,
+  )
+  useEffect(() => {
+    const prev = showcaseRef.current
+    showcaseRef.current = showcase
+    if (showcase.mode === "auto") showcaseStartRef.current = performance.now()
+    if (prev.mode === showcase.mode && prev.anim === showcase.anim) return
+    if (lastPoseRef.current) {
+      blendRef.current = {
+        t0: performance.now(),
+        amount: lastPoseRef.current.amount,
+        fly: lastPoseRef.current.fly,
+      }
+    }
+    if (showcase.mode === "auto") {
+      // gestures are off while the showcase plays; drop any drag in flight
+      dragRef.current = null
+      peelRef.current = null
+      liveRef.current = null
+      setDragging(false)
+    } else {
+      // back to manual: the renderer eases the tilt home on its own
+      tiltRef.current = { x: 0, y: 0 }
+      rendererRef.current?.setTilt(0, 0)
+    }
+  }, [showcase])
   const [dragging, setDragging] = useState(false)
 
   const applyTilt = (x: number, y: number) => {
@@ -167,7 +219,7 @@ export function StickerCanvas({
     rendererRef.current?.setImage(image)
   }, [image])
 
-  // continuous render loop so tilt-driven reflections stay live
+  // continuous render loop: manual gestures, or the showcase animation
   useEffect(() => {
     const canvas = canvasRef.current
     const renderer = rendererRef.current
@@ -186,13 +238,48 @@ export function StickerCanvas({
         canvas.width = w
         canvas.height = h
       }
-      const live = liveRef.current
+      const now = performance.now()
       const base = settingsRef.current
+      const sc = showcaseRef.current
+      let pose: Pose
+      if (sc.mode === "auto") {
+        const t =
+          ((now - showcaseStartRef.current) /
+            (sc.anim === "peel" ? PEEL_MS : SWEEP_MS)) %
+          1
+        if (sc.anim === "peel") {
+          // same loop as the GIF / video export: peel, fly off, fly back, restick
+          const p = gifPeelPose(t)
+          renderer.setTilt(0, 0, true)
+          pose = { amount: p.peel, dir: sc.direction, fly: p.fly }
+        } else {
+          // tilt in a circle so the holofoil bands sweep
+          const a = t * Math.PI * 2
+          renderer.setTilt(Math.sin(a) * 0.85, Math.cos(a) * 0.55, true)
+          pose = { amount: base.peelAmount, dir: base.peelDirection, fly: 0 }
+        }
+      } else {
+        const live = liveRef.current
+        pose = live
+          ? { amount: live.amount, dir: live.dir, fly: 0 }
+          : { amount: base.peelAmount, dir: base.peelDirection, fly: 0 }
+      }
+      const b = blendRef.current
+      if (b) {
+        const k = Math.min(1, (now - b.t0) / BLEND_MS)
+        const e = k * k * (3 - 2 * k)
+        pose = {
+          amount: b.amount + (pose.amount - b.amount) * e,
+          dir: pose.dir,
+          fly: b.fly + (pose.fly - b.fly) * e,
+        }
+        if (k >= 1) blendRef.current = null
+      }
+      lastPoseRef.current = pose
       renderer.render({
-        settings: live
-          ? { ...base, peelAmount: live.amount, peelDirection: live.dir }
-          : base,
+        settings: { ...base, peelAmount: pose.amount, peelDirection: pose.dir },
         imgAspect,
+        flyOff: pose.fly,
       })
       raf = requestAnimationFrame(draw)
     }
@@ -211,6 +298,8 @@ export function StickerCanvas({
         ref={canvasRef}
         className={cn("size-full touch-none", dragging && "cursor-grabbing")}
         onPointerDown={(e) => {
+          // the showcase owns the canvas: no manual gestures
+          if (showcaseRef.current.mode === "auto") return
           if (dragRef.current || peelRef.current) return
           const middle = e.button === 1
           const touchDrag = e.button === 0 && e.pointerType !== "mouse"
@@ -254,6 +343,7 @@ export function StickerCanvas({
           setDragging(true)
         }}
         onPointerMove={(e) => {
+          if (showcaseRef.current.mode === "auto") return
           const p = peelRef.current
           if (p) {
             let amount: number

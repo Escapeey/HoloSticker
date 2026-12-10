@@ -611,8 +611,12 @@ export class HoloRenderer {
     this.mapsKey = ""
   }
 
-  /** Pointer position in [-1, 1]; the sticker tilts toward it. */
-  setTilt(x: number, y: number) {
+  /**
+   * Pointer position in [-1, 1]; the sticker tilts toward it. `immediate`
+   * skips the smoothing (the showcase drives the tilt frame by frame).
+   */
+  setTilt(x: number, y: number, immediate = false) {
+    if (immediate) this.tilt.set(x, y)
     this.tiltTarget.set(x, y)
   }
 

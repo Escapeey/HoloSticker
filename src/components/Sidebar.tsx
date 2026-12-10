@@ -1,5 +1,16 @@
-import { useRef, useState } from "react"
-import { RotateCcw, X } from "lucide-react"
+import { type ReactNode, useRef, useState } from "react"
+import {
+  ArrowDown,
+  ArrowDownLeft,
+  ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpLeft,
+  ArrowUpRight,
+  RotateCcw,
+  X,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -14,6 +25,9 @@ import { Slider } from "@/components/ui/slider"
 import {
   type Finish,
   type HoloPattern,
+  type PeelDirection,
+  type ShowcaseAnim,
+  type ShowcaseSettings,
   type StickerSettings,
 } from "@/lib/settings"
 
@@ -53,10 +67,28 @@ const imagePresets: {
 const presetUrl = (file: string) =>
   `${import.meta.env.BASE_URL}presets/${file}`
 
+// showcase peel side: 3x3 pad, the eight directions around an empty centre
+const showcaseDirCells: (
+  | { id: PeelDirection; label: string; icon: ReactNode }
+  | null
+)[] = [
+  { id: "top-left", label: "左上", icon: <ArrowUpLeft className="size-4" aria-hidden /> },
+  { id: "top", label: "上", icon: <ArrowUp className="size-4" aria-hidden /> },
+  { id: "top-right", label: "右上", icon: <ArrowUpRight className="size-4" aria-hidden /> },
+  { id: "left", label: "左", icon: <ArrowLeft className="size-4" aria-hidden /> },
+  null,
+  { id: "right", label: "右", icon: <ArrowRight className="size-4" aria-hidden /> },
+  { id: "bottom-left", label: "左下", icon: <ArrowDownLeft className="size-4" aria-hidden /> },
+  { id: "bottom", label: "下", icon: <ArrowDown className="size-4" aria-hidden /> },
+  { id: "bottom-right", label: "右下", icon: <ArrowDownRight className="size-4" aria-hidden /> },
+]
+
 interface Props {
   settings: StickerSettings
+  showcase: ShowcaseSettings
   imageName: string | null
   onChange: (patch: Partial<StickerSettings>) => void
+  onShowcaseChange: (patch: Partial<ShowcaseSettings>) => void
   onUpload: (file: File) => void
   onRemove: () => void
   onReset: () => void
@@ -151,8 +183,10 @@ function Dropzone({
 
 export function Sidebar({
   settings,
+  showcase,
   imageName,
   onChange,
+  onShowcaseChange,
   onUpload,
   onRemove,
   onReset,
@@ -368,7 +402,100 @@ export function Sidebar({
 
       <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
         <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          ⑤ 设置
+          ⑤ 展示
+        </h2>
+        <div className="space-y-2">
+          <Label className="text-xs">模式</Label>
+          <div
+            role="radiogroup"
+            aria-label="展示模式"
+            className="grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+          >
+            {(
+              [
+                { id: "manual", label: "手动" },
+                { id: "auto", label: "自动" },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                aria-checked={showcase.mode === m.id}
+                onClick={() => onShowcaseChange({ mode: m.id })}
+                className={cn(
+                  "rounded-lg py-1.5 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out",
+                  showcase.mode === m.id
+                    ? "bg-background neu-surface text-apricot shadow-neu-raised-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {showcase.mode === "auto" && (
+          <>
+            <div className="space-y-2">
+              <Label className="text-xs">动画</Label>
+              <Select
+                value={showcase.anim}
+                onValueChange={(v) =>
+                  onShowcaseChange({ anim: v as ShowcaseAnim })
+                }
+              >
+                <SelectTrigger className="w-full" aria-label="展示动画">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sweep">全息扫光</SelectItem>
+                  <SelectItem value="peel">揭起再贴合</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {showcase.anim === "peel" && (
+              <div className="space-y-2">
+                <Label className="text-xs">方向</Label>
+                <div
+                  role="radiogroup"
+                  aria-label="揭起方向"
+                  className="grid grid-cols-3 gap-1.5"
+                >
+                  {showcaseDirCells.map((cell, i) =>
+                    cell ? (
+                      <button
+                        key={cell.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={showcase.direction === cell.id}
+                        aria-label={cell.label}
+                        title={cell.label}
+                        onClick={() =>
+                          onShowcaseChange({ direction: cell.id })
+                        }
+                        className={cn(
+                          "flex h-9 items-center justify-center rounded-md bg-background neu-surface text-muted-foreground shadow-neu-raised-sm transition-[color,box-shadow] hover:text-apricot active:shadow-neu-pressed-sm",
+                          showcase.direction === cell.id &&
+                            "text-apricot shadow-neu-pressed-sm",
+                        )}
+                      >
+                        {cell.icon}
+                      </button>
+                    ) : (
+                      <span key={`empty-${i}`} aria-hidden />
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          ⑥ 设置
         </h2>
         <Button
           variant="ghost"
