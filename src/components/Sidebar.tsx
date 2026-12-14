@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
 import {
   type Finish,
   type HoloPattern,
@@ -240,6 +241,22 @@ export function Sidebar({
             </button>
           ))}
         </div>
+        {settings.finish === "liquid" && (
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="liquid-flow" className="text-xs font-normal">
+              水面流动
+              <span className="block text-[11px] text-muted-foreground">
+                关闭时停在当前这一帧
+              </span>
+            </Label>
+            <Switch
+              id="liquid-flow"
+              aria-label="水面流动"
+              checked={settings.liquidFlow}
+              onCheckedChange={(v) => onChange({ liquidFlow: v })}
+            />
+          </div>
+        )}
       </section>
 
       <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">

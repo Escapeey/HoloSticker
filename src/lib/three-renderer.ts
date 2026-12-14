@@ -4,6 +4,10 @@ import { peelAngles } from "./settings"
 
 const SEGS = 160
 const MAXD = 160 // distance-field range in pixels
+/** liquid-metal clock: radians per second (one fill and one drain per 11.4 s) */
+const LIQUID_SPEED = 0.55
+/** where the water rests before the flow has ever run: a third into the fill */
+const LIQUID_REST_PHASE = 0.2 * Math.PI * 2
 
 /** Exact euclidean distance transform of a binary mask (Felzenszwalb). */
 function edt(inside: Uint8Array, W: number, H: number): Float32Array {
@@ -735,9 +739,11 @@ export class HoloRenderer {
   private mapsKey = ""
   private layerMeshes: THREE.Mesh[] = []
   private mapAspect = 1
-  /** liquid-metal preview clock: starts when the finish is switched on */
+  /** liquid-metal preview clock: runs only while the flow switch is on */
   private liquidWasOn = false
+  private liquidWasFlowing = false
   private liquidEpoch = 0
+  private liquidPhase = LIQUID_REST_PHASE
   private tilt = new THREE.Vector2(0, 0)
   private tiltTarget = new THREE.Vector2(0, 0)
 
@@ -1292,17 +1298,30 @@ export class HoloRenderer {
     ;(u.uTint.value as THREE.Vector3).set(...(fin.tint ?? [1, 1, 1]))
     u.uInkTint.value = fin.inkTint ?? 0
     u.uLiquid.value = fin.liquid ?? 0
-    // preview runs on its own clock; exports pass a phase that loops over
-    // the animation, so the surface returns to where it started. The clock
-    // starts when the finish is switched to liquid metal, so it always opens
-    // on dry ground with the shoreline just being born.
+    // Preview: the water moves only while the flow switch is on. Off freezes
+    // the frame where it stopped; before it has ever run, the water rests at
+    // a phase that shows it. Exports with the switch on pass a phase that
+    // loops over the animation; with it off they get the resting frame.
     const liquidOn = (fin.liquid ?? 0) > 0.001
     const now = performance.now()
-    if (liquidOn && !this.liquidWasOn) this.liquidEpoch = now
+    if (input.phase !== undefined) {
+      u.uPhase.value = input.phase % (Math.PI * 2)
+    } else if (liquidOn && s.liquidFlow) {
+      // entering the finish starts on dry ground; switching the flow back on
+      // resumes where it stopped
+      if (!this.liquidWasOn) this.liquidPhase = 0
+      if (!this.liquidWasOn || !this.liquidWasFlowing) {
+        this.liquidEpoch = now - (this.liquidPhase / LIQUID_SPEED) * 1000
+      }
+      // one fill and one drain per cycle: wrap the clock so it repeats forever
+      this.liquidPhase =
+        (((now - this.liquidEpoch) / 1000) * LIQUID_SPEED) % (Math.PI * 2)
+      u.uPhase.value = this.liquidPhase
+    } else {
+      u.uPhase.value = this.liquidPhase
+    }
     this.liquidWasOn = liquidOn
-    // one fill and one drain per cycle: wrap the clock so it repeats forever
-    u.uPhase.value =
-      (input.phase ?? ((now - this.liquidEpoch) / 1000) * 0.55) % (Math.PI * 2)
+    this.liquidWasFlowing = s.liquidFlow
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
 
     // blob shadow follows sticker size, offset away from the light
@@ -1417,7 +1436,8 @@ export class HoloRenderer {
         settings: frameSettings,
         imgAspect: input.imgAspect,
         flyOff,
-        phase: t * Math.PI * 2,
+        // the water only moves in the export while the flow switch is on
+        phase: frameSettings.liquidFlow ? t * Math.PI * 2 : undefined,
       })
       sctx.clearRect(0, 0, size, size)
       if (bg !== "transparent") {

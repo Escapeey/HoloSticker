@@ -59,6 +59,8 @@ export interface StickerSettings {
   fullHolo: number
   /** Whole-surface glitter: the surface color becomes dense glitter, 0–1 */
   fullGlitter: number
+  /** Liquid metal: let the water keep moving; off freezes the frame */
+  liquidFlow: boolean
   /** Rainbow pattern style */
   pattern: HoloPattern
   /** Corner being peeled */
@@ -94,6 +96,7 @@ export const defaultSettings: StickerSettings = {
   grain: 0,
   fullHolo: 0,
   fullGlitter: 0,
+  liquidFlow: false,
   pattern: "linear",
   peelDirection: "top-right",
   // start flat; dragging toward the lifted corner on the canvas flattens again
