@@ -373,9 +373,13 @@ vec3 liquidEnv(vec3 R) {
   float e = R.y;
   vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
                     smoothstep(-0.6, 0.4, e));
-  // film thickness grows as the reflection dips below e = -0.15
-  float d = (-e - 0.15) / 0.18 * 0.42;
-  vec3 c = mix(silver, thinFilm(clamp(d, 0.0, 0.42)), smoothstep(0.0, 0.10, d));
+  // film thickness grows as the reflection dips below e = -0.23; the zone is
+  // narrow so the fringes stay thin
+  float d = (-e - 0.23) / 0.10 * 0.42;
+  vec3 film = thinFilm(clamp(d, 0.0, 0.42));
+  // mostly neutral fringes with only a hint of colour
+  film = mix(vec3(dot(film, vec3(0.2126, 0.7152, 0.0722))), film, 0.45);
+  vec3 c = mix(silver, film, smoothstep(0.0, 0.10, d));
   c = mix(c, vec3(0.012, 0.014, 0.022), smoothstep(0.42, 0.52, d));
   return c;
 }
