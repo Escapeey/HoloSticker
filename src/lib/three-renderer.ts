@@ -219,6 +219,8 @@ uniform float uFullGlitter; // 0..1: glitter covers the whole surface
 uniform float uBrushed;     // 0..1: brushed-metal streaks across the surface
 uniform vec3 uTint;         // metal reflection tint (steel / aluminium)
 uniform float uInkTint;     // 0..1: reflection takes the ink color (printed metal)
+uniform float uLiquid;      // 0..1: liquid-metal surface
+uniform float uPhase;       // flow phase in radians (periodic, so loops are seamless)
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -345,6 +347,12 @@ vec3 filmColor(float cosT, vec2 uv, vec3 R, float flatness) {
   return mix(vec3(1.0), rainbowFilm(cosT, uv, R, flatness), uHolo);
 }
 
+// liquid-metal surface height: two noise layers drifting on circles, so the
+// flow is periodic in uPhase (a loop of 2*PI returns to the same surface)
+float liquidHeight(vec2 p, vec2 d1, vec2 d2) {
+  return vnoise(p + d1 + 3.1) * 0.62 + vnoise(p * 2.3 + d2 + 11.7) * 0.38;
+}
+
 void main() {
   vec4 base = texture(uMap, vUv);
   if (base.a < 0.05) discard;
@@ -406,6 +414,42 @@ void main() {
   // hue follows the rainbow gradient
   float gCell = hash(floor(vUv * 700.0));
   base.rgb = mix(base.rgb, film * (0.30 + 1.0 * gCell * gCell), glitterCover);
+
+  // ---- liquid metal: mirror chrome on a slowly flowing surface ----
+  // The surface is a drifting height field; its gradient bends the normal, so
+  // a sharp sky / ground horizon ripples across the sticker and slides as the
+  // liquid moves or the sticker tilts. No diffuse: color is all reflection.
+  if (uLiquid > 0.001) {
+    vec2 q = vUv * 2.2;
+    vec2 d1 = vec2(cos(uPhase), sin(uPhase)) * 0.55;
+    vec2 d2 = vec2(cos(uPhase * 2.0 + 1.7), sin(uPhase * 2.0 + 1.7)) * 0.35;
+    float h0 = liquidHeight(q, d1, d2);
+    float hx = liquidHeight(q + vec2(0.02, 0.0), d1, d2);
+    float hy = liquidHeight(q + vec2(0.0, 0.02), d1, d2);
+    vec2 g = vec2(hx - h0, hy - h0) / 0.02;
+    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.30 * uLiquid));
+    vec3 Rl = reflect(-V, Nl);
+    // chrome environment: cool graded ground, bright sky, a glowing horizon
+    // line and two lights; the wavy normal makes the horizon ripple
+    float sky = smoothstep(-0.06, 0.08, Rl.y);
+    vec3 ground = mix(vec3(0.06, 0.07, 0.10), vec3(0.30, 0.33, 0.40),
+                      smoothstep(-0.8, 0.0, Rl.y));
+    vec3 envL = mix(ground, vec3(0.93, 0.96, 1.0), sky);
+    float hl = Rl.y / 0.045;
+    envL += vec3(1.0) * exp(-hl * hl) * 0.35;
+    envL += vec3(1.0, 0.98, 0.95) *
+            pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
+    envL += vec3(0.75, 0.85, 1.0) *
+            pow(max(dot(Rl, normalize(vec3(-0.6, 0.3, 0.75))), 0.0), 12.0) * 0.5;
+    float fresL = 0.80 + 0.20 * pow(1.0 - cosT, 3.0);
+    // the print stays readable under the chrome: a little ink of its own,
+    // the rest is the tinted reflection
+    vec3 ink = mix(uTint, base.rgb * 1.25 + 0.05, uInkTint);
+    vec3 col = ink * (0.22 + envL * 0.95) * fresL;
+    col *= mix(1.0, 0.88, (1.0 - vAO) * uPeelOn * step(0.02, vAO));
+    outColor = vec4(lin2srgb(col), base.a);
+    return;
+  }
 
   // ---- brushed metal: no diffuse; a streaked reflection tinted by the print ----
   // The brush lines run along x: every streak tilts the normal across them,
@@ -525,6 +569,7 @@ const FINISH_PARAMS: Record<
     metal: number
     rough: number
     brushed?: number
+    liquid?: number
     tint?: [number, number, number]
     inkTint?: number
   }
@@ -542,6 +587,15 @@ const FINISH_PARAMS: Record<
     brushed: 1,
     tint: [0.92, 0.94, 0.97],
     inkTint: 0.85,
+  },
+  // liquid chrome: mirror reflection of a sky / ground horizon on a flowing
+  // surface; the print tints the reflection only partly, so the chrome reads
+  liquid: {
+    metal: 1.0,
+    rough: 0.04,
+    liquid: 1,
+    tint: [0.95, 0.96, 0.98],
+    inkTint: 0.7,
   },
 }
 
@@ -641,6 +695,8 @@ export class HoloRenderer {
         uBrushed: { value: 0 },
         uTint: { value: new THREE.Vector3(1, 1, 1) },
         uInkTint: { value: 0 },
+        uLiquid: { value: 0 },
+        uPhase: { value: 0 },
       },
     })
 
@@ -955,6 +1011,8 @@ export class HoloRenderer {
     imgAspect: number
     /** 0..1: slides the sticker out of frame toward the peel corner */
     flyOff?: number
+    /** liquid-metal flow phase in radians; defaults to a running clock */
+    phase?: number
   }) {
     if (this.busy) return
     this.renderInternal(input)
@@ -964,6 +1022,7 @@ export class HoloRenderer {
     settings: StickerSettings
     imgAspect: number
     flyOff?: number
+    phase?: number
   }) {
     const s = input.settings
     this.updateMaps(s)
@@ -1030,6 +1089,10 @@ export class HoloRenderer {
     u.uBrushed.value = fin.brushed ?? 0
     ;(u.uTint.value as THREE.Vector3).set(...(fin.tint ?? [1, 1, 1]))
     u.uInkTint.value = fin.inkTint ?? 0
+    u.uLiquid.value = fin.liquid ?? 0
+    // preview flows on its own clock; exports pass a phase that loops over
+    // the animation, so the surface returns to where it started
+    u.uPhase.value = input.phase ?? (performance.now() / 1000) * 0.9
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
 
     // blob shadow follows sticker size, offset away from the light
@@ -1144,6 +1207,7 @@ export class HoloRenderer {
         settings: frameSettings,
         imgAspect: input.imgAspect,
         flyOff,
+        phase: t * Math.PI * 2,
       })
       sctx.clearRect(0, 0, size, size)
       if (bg !== "transparent") {
