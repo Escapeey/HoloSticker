@@ -1,5 +1,5 @@
 export type HoloPattern = "linear" | "radial" | "patches"
-export type Finish = "holo" | "gloss" | "matte" | "chrome" | "glitter"
+export type Finish = "holo" | "gloss" | "matte" | "chrome" | "glitter" | "metal"
 export type HoloOverlay = "none" | "triangles" | "squares" | "stripes"
 export type LayerMaterial =
   | "auto"

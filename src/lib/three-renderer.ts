@@ -216,6 +216,9 @@ uniform float uPeelOn;
 uniform vec2 uLight;
 uniform float uFullHolo;    // 0..1: rainbow covers the whole surface
 uniform float uFullGlitter; // 0..1: glitter covers the whole surface
+uniform float uBrushed;     // 0..1: brushed-metal streaks across the surface
+uniform vec3 uTint;         // metal reflection tint (steel / aluminium)
+uniform float uInkTint;     // 0..1: reflection takes the ink color (printed metal)
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -404,6 +407,27 @@ void main() {
   float gCell = hash(floor(vUv * 700.0));
   base.rgb = mix(base.rgb, film * (0.30 + 1.0 * gCell * gCell), glitterCover);
 
+  // ---- brushed metal: no diffuse; a streaked reflection tinted by the print ----
+  // The brush lines run along x: every streak tilts the normal across them,
+  // so each one samples a different height of the studio, and the highlight
+  // smears into a broad band that slides as the sticker tilts.
+  if (uBrushed > 0.001) {
+    float s = (vnoise(vec2(vUv.x * 3.0, vUv.y * 260.0)) - 0.5) * 0.55
+            + (vnoise(vec2(vUv.x * 8.0, vUv.y * 110.0)) - 0.5) * 0.30
+            + (vnoise(vec2(vUv.x * 2.0, vUv.y * 520.0)) - 0.5) * 0.25;
+    vec3 Nm = normalize(N + vec3(0.0, s * uBrushed, 0.0));
+    vec3 Rm = reflect(-V, Nm);
+    vec3 envM = envSample(Rm, uRough) * uEnvIntensity;
+    vec3 Lm = normalize(vec3((uLight.x - 0.5) * 2.2, (uLight.y - 0.5) * 2.2, 1.4));
+    float band = pow(clamp(dot(Rm, Lm), 0.0, 1.0), 10.0);
+    vec3 ink = mix(uTint, base.rgb * 1.3 + 0.06, uInkTint);
+    float fresM = 0.75 + 0.25 * pow(1.0 - cosT, 4.0);
+    vec3 col = ink * (envM * 1.5 + vec3(band * 1.1)) * fresM;
+    col *= mix(1.0, 0.88, (1.0 - vAO) * uPeelOn * step(0.02, vAO));
+    outColor = vec4(lin2srgb(col), base.a);
+    return;
+  }
+
   // ---- metallic flakes ----
   float flakeI = 0.0;
   vec3 flakeEnv = vec3(0.0);
@@ -490,13 +514,35 @@ const LAYER_MATERIAL_PRESETS: Record<
   satin: { uRough: 0.35, uMetal: 0.5, uHolo: 0.5, uGrain: 0.15 },
 }
 
-/** Metal/roughness per finish preset. */
-const FINISH_PARAMS: Record<string, { metal: number; rough: number }> = {
+/**
+ * Metal/roughness per finish preset. `brushed` adds the streak-tilted normal
+ * of brushed metal, `tint` the reflection color of the bare metal, and
+ * `inkTint` how much the reflection takes the printed ink color.
+ */
+const FINISH_PARAMS: Record<
+  string,
+  {
+    metal: number
+    rough: number
+    brushed?: number
+    tint?: [number, number, number]
+    inkTint?: number
+  }
+> = {
   holo: { metal: 0.6, rough: 0.18 },
   glitter: { metal: 0.65, rough: 0.3 },
   gloss: { metal: 0.3, rough: 0.06 },
   matte: { metal: 0.05, rough: 0.8 },
   chrome: { metal: 1.0, rough: 0.045 },
+  // brushed steel: streaked, slightly cool reflection; the print reads as
+  // metallic ink because the reflection takes the ink color
+  metal: {
+    metal: 1.0,
+    rough: 0.22,
+    brushed: 1,
+    tint: [0.92, 0.94, 0.97],
+    inkTint: 0.85,
+  },
 }
 
 export type GifAnim = "sweep" | "peel"
@@ -592,6 +638,9 @@ export class HoloRenderer {
         uPeelActive: { value: 0 },
         uFullHolo: { value: 0 },
         uFullGlitter: { value: 0 },
+        uBrushed: { value: 0 },
+        uTint: { value: new THREE.Vector3(1, 1, 1) },
+        uInkTint: { value: 0 },
       },
     })
 
@@ -978,6 +1027,9 @@ export class HoloRenderer {
     const fin = FINISH_PARAMS[s.finish] ?? FINISH_PARAMS.holo
     u.uMetal.value = fin.metal
     u.uRough.value = fin.rough
+    u.uBrushed.value = fin.brushed ?? 0
+    ;(u.uTint.value as THREE.Vector3).set(...(fin.tint ?? [1, 1, 1]))
+    u.uInkTint.value = fin.inkTint ?? 0
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
 
     // blob shadow follows sticker size, offset away from the light

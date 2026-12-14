@@ -42,6 +42,7 @@ const finishPresets: {
   { id: "glitter", label: "闪粉", patch: { finish: "glitter", holoIntensity: 1, grain: 1 } },
   { id: "gloss", label: "亮面", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
   { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
+  { id: "metal", label: "金属", patch: { finish: "metal", holoIntensity: 0, grain: 0 } },
 ]
 
 // built-in artwork presets (static assets in public/presets); clicking one
@@ -218,7 +219,7 @@ export function Sidebar({
         <div
           role="radiogroup"
           aria-label="质感预设"
-          className="grid grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+          className="grid grid-cols-6 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
         >
           {finishPresets.map((p) => (
             <button
