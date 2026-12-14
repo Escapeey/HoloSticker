@@ -557,33 +557,35 @@ void main() {
     return;
   }
 
-  // ---- plain metal: a polished sheet under a studio with a hard horizon ----
-  // Metal reads as metal when it mirrors something with contrast: a bright
-  // ceiling, a dark floor and a crisp horizon in between. The sheet's faint
-  // waviness bends that horizon across the sticker, and tilting the sticker
-  // slides it. The print tints the reflection, like ink on metal.
+  // ---- plain metal: a polished sheet that keeps the print's own colours ----
+  // The print is the metal's colour and nothing recolours it: the studio only
+  // modulates how much light the sheet mirrors, so the highlights are a
+  // brighter, the dark gaps a deeper, version of the same hue. The studio
+  // repeats every 0.5 of the mirror direction's rise: a strip light with hard
+  // edges, a thin glint, the dark gap under it and a soft bounce from the
+  // floor. Because it repeats, that contrast crosses the sheet at any tilt.
+  // The sheet's faint waviness bends the reflections; tilting slides them.
   if (uBrushed < 0.001 && uInkTint > 0.001) {
     vec2 wv = vec2(vnoise(vUv * 2.4 + 7.3), vnoise(vUv * 2.4 + 19.1)) - 0.5;
     vec3 Nm = normalize(N + vec3(wv, 0.0) * 0.09);
     vec3 Rm = reflect(-V, Nm);
-    float e = Rm.y / max(length(Rm), 1e-4);
-    // ceiling: mid gray, with a row of strip lights above the horizon, so
-    // some bright band always crosses the sheet, whatever the tilt
-    vec3 sky = vec3(0.58, 0.60, 0.64);
-    for (int i = 0; i < 4; i++) {
-      float d = (e - (0.20 + 0.22 * float(i))) / 0.05;
-      sky += vec3(0.36) * exp(-d * d);
-    }
-    // floor: dark, with fainter bands of reflected light
-    vec3 ground = vec3(0.20, 0.205, 0.22);
-    for (int i = 0; i < 3; i++) {
-      float d = (e + (0.22 + 0.22 * float(i))) / 0.05;
-      ground += vec3(0.13) * exp(-d * d);
-    }
-    vec3 envM = mix(ground, sky, smoothstep(-0.04, 0.04, e));
-    vec3 ink = mix(uTint, base.rgb * 1.3 + 0.06, uInkTint);
+    // the strips hang at a slight angle, so tilting sideways slides them too
+    float e = (Rm.y + 0.4 * Rm.x) / max(length(Rm), 1e-4);
+    // x: position inside one repeat of the studio, 0..1; the strip light sits
+    // at x = 0 (e = 0.17), the glint at 0.49, the dark gap at 0.58, the
+    // bounce at 0.28. Distances are in e units (one repeat is 0.5).
+    float x = fract(e / 0.5 - 0.34);
+    float strip = 1.0 - smoothstep(0.045, 0.057, min(x, 1.0 - x) * 0.5);
+    float glint = 1.0 - smoothstep(0.006, 0.016, abs(x - 0.49) * 0.5);
+    float dark = 1.0 - smoothstep(0.016, 0.028, abs(x - 0.58) * 0.5);
+    float kb = (x - 0.28) * 0.5 / 0.06;
+    float env = 0.85 + 0.90 * strip + 0.30 * glint - 0.44 * dark + 0.24 * exp(-kb * kb);
+    // only the core of a strip light goes toward white; the rest stays the
+    // print's own colour
+    vec3 col = mix(base.rgb * env, vec3(0.95) * min(env, 1.2),
+                   smoothstep(1.05, 1.5, env) * 0.10);
     float fresM = 0.75 + 0.25 * pow(1.0 - cosT, 4.0);
-    vec3 col = ink * envM * 1.1 * fresM;
+    col *= fresM;
     col *= mix(1.0, 0.88, (1.0 - vAO) * uPeelOn * step(0.02, vAO));
     outColor = vec4(lin2srgb(col), base.a);
     return;
@@ -726,14 +728,14 @@ const FINISH_PARAMS: Record<
     tint: [0.92, 0.94, 0.97],
     inkTint: 0.85,
   },
-  // plain metal: a polished sheet; the print tints the reflection only
-  // partly, so the bare metal reads first
+  // plain metal: a polished sheet in the print's own colours; inkTint only
+  // selects the branch, the reflection is modulated around the ink colour
   plain: {
     metal: 1.0,
     rough: 0.12,
     brushed: 0,
-    tint: [0.94, 0.95, 0.97],
-    inkTint: 0.35,
+    tint: [1, 1, 1],
+    inkTint: 1,
   },
   // liquid chrome: mirror reflection of a sky / ground horizon on a flowing
   // surface; the print tints the reflection only partly, so the chrome reads
