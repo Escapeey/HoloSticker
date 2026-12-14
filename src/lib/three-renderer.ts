@@ -557,6 +557,38 @@ void main() {
     return;
   }
 
+  // ---- plain metal: a polished sheet under a studio with a hard horizon ----
+  // Metal reads as metal when it mirrors something with contrast: a bright
+  // ceiling, a dark floor and a crisp horizon in between. The sheet's faint
+  // waviness bends that horizon across the sticker, and tilting the sticker
+  // slides it. The print tints the reflection, like ink on metal.
+  if (uBrushed < 0.001 && uInkTint > 0.001) {
+    vec2 wv = vec2(vnoise(vUv * 2.4 + 7.3), vnoise(vUv * 2.4 + 19.1)) - 0.5;
+    vec3 Nm = normalize(N + vec3(wv, 0.0) * 0.09);
+    vec3 Rm = reflect(-V, Nm);
+    float e = Rm.y / max(length(Rm), 1e-4);
+    // ceiling: mid gray, with a row of strip lights above the horizon, so
+    // some bright band always crosses the sheet, whatever the tilt
+    vec3 sky = vec3(0.58, 0.60, 0.64);
+    for (int i = 0; i < 4; i++) {
+      float d = (e - (0.20 + 0.22 * float(i))) / 0.05;
+      sky += vec3(0.36) * exp(-d * d);
+    }
+    // floor: dark, with fainter bands of reflected light
+    vec3 ground = vec3(0.20, 0.205, 0.22);
+    for (int i = 0; i < 3; i++) {
+      float d = (e + (0.22 + 0.22 * float(i))) / 0.05;
+      ground += vec3(0.13) * exp(-d * d);
+    }
+    vec3 envM = mix(ground, sky, smoothstep(-0.04, 0.04, e));
+    vec3 ink = mix(uTint, base.rgb * 1.3 + 0.06, uInkTint);
+    float fresM = 0.75 + 0.25 * pow(1.0 - cosT, 4.0);
+    vec3 col = ink * envM * 1.1 * fresM;
+    col *= mix(1.0, 0.88, (1.0 - vAO) * uPeelOn * step(0.02, vAO));
+    outColor = vec4(lin2srgb(col), base.a);
+    return;
+  }
+
   // ---- brushed metal: no diffuse; a streaked reflection tinted by the print ----
   // The brush lines run along x: every streak tilts the normal across them,
   // so each one samples a different height of the studio, and the highlight
@@ -693,6 +725,15 @@ const FINISH_PARAMS: Record<
     brushed: 1,
     tint: [0.92, 0.94, 0.97],
     inkTint: 0.85,
+  },
+  // plain metal: a polished sheet; the print tints the reflection only
+  // partly, so the bare metal reads first
+  plain: {
+    metal: 1.0,
+    rough: 0.12,
+    brushed: 0,
+    tint: [0.94, 0.95, 0.97],
+    inkTint: 0.35,
   },
   // liquid chrome: mirror reflection of a sky / ground horizon on a flowing
   // surface; the print tints the reflection only partly, so the chrome reads

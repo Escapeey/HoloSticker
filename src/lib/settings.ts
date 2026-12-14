@@ -6,6 +6,7 @@ export type Finish =
   | "chrome"
   | "glitter"
   | "metal"
+  | "plain"
   | "liquid"
 export type HoloOverlay = "none" | "triangles" | "squares" | "stripes"
 export type LayerMaterial =

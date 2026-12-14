@@ -43,7 +43,16 @@ const finishPresets: {
   { id: "glitter", label: "闪粉", patch: { finish: "glitter", holoIntensity: 1, grain: 1 } },
   { id: "gloss", label: "亮面", patch: { finish: "gloss", holoIntensity: 0, grain: 0.05 } },
   { id: "matte", label: "哑光", patch: { finish: "matte", holoIntensity: 0, grain: 0.05 } },
-  { id: "metal", label: "金属", patch: { finish: "metal", holoIntensity: 0, grain: 0 } },
+]
+
+// the metal family, shown as its own group under the foil finishes
+const metalPresets: {
+  id: Finish
+  label: string
+  patch: Partial<StickerSettings>
+}[] = [
+  { id: "metal", label: "钢纹金属", patch: { finish: "metal", holoIntensity: 0, grain: 0 } },
+  { id: "plain", label: "普通金属", patch: { finish: "plain", holoIntensity: 0, grain: 0 } },
   { id: "liquid", label: "液体金属", patch: { finish: "liquid", holoIntensity: 0, grain: 0 } },
 ]
 
@@ -221,7 +230,7 @@ export function Sidebar({
         <div
           role="radiogroup"
           aria-label="质感预设"
-          className="grid grid-cols-4 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+          className="grid grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
         >
           {finishPresets.map((p) => (
             <button
@@ -240,6 +249,32 @@ export function Sidebar({
               {p.label}
             </button>
           ))}
+        </div>
+        <div className="space-y-1.5">
+          <span className="text-[11px] text-muted-foreground">金属</span>
+          <div
+            role="radiogroup"
+            aria-label="金属质感"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-muted/60 p-1 shadow-neu-pressed-sm"
+          >
+            {metalPresets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={settings.finish === p.id}
+                onClick={() => onChange(p.patch)}
+                className={cn(
+                  "rounded-lg px-0.5 py-1.5 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out",
+                  settings.finish === p.id
+                    ? "bg-background neu-surface text-apricot shadow-neu-raised-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
         </div>
         {settings.finish === "liquid" && (
           <div className="flex items-center justify-between gap-3">
