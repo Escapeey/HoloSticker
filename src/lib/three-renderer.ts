@@ -468,50 +468,61 @@ void main() {
   // ---- liquid metal: chrome water rising in a basin shaped like the sticker ----
   // The die-cut outline is the basin wall and the floor slopes from the inlet
   // corner to the far corner. Through the first half of the cycle the water
-  // level climbs: a dark pool opens at the inlet end, spreads until it fills
-  // the shape, and the last dry ground at the far end shrinks away. Through
-  // the second half the basin tips the other way and the water drains to the
-  // far corner, so again the shoreline starts small at the inlet end and
-  // vanishes at the far end. No diffuse: color is all reflection.
+  // level climbs: the shoreline opens at the inlet end, spreads until the
+  // water fills the shape, and the last dry ground at the far end shrinks
+  // away. Through the second half the basin tips the other way and the water
+  // drains to the far corner, so again the shoreline starts small at the
+  // inlet end and vanishes at the far end. The dark follows the shoreline
+  // and fades back to bright chrome inside the pool, so the surface never
+  // turns into a black fill. No diffuse: color is all reflection.
   if (uLiquid > 0.001) {
     float s = fract(uPhase / 6.2831853);
     float tip = s < 0.5 ? 1.0 : -1.0;
+    float t = 1.0 - abs(2.0 * s - 1.0);
     // the level sweeps the sticker's own floor range, so the pool is born at
     // the start of the half and the last dry ground is gone at its end; the
     // curve starts slowly (a small pool) and quickens over the last thin rim
     float lo = s < 0.5 ? uBasinRange.x : uBasinRange.z;
     float hi = s < 0.5 ? uBasinRange.y : uBasinRange.w;
-    float level = mix(lo - 0.03, hi + 0.03, pow(1.0 - abs(2.0 * s - 1.0), 1.4));
+    float level = mix(lo - 0.03, hi + 0.03, pow(t, 1.4));
+    // the shoreline thins out as the last dry ground (or the last pool) goes:
+    // at the turn of the half cycle nothing is left to draw, so the floor can
+    // tip over without a visible jump
+    float fade = smoothstep(0.0, 0.08, 1.0 - t);
     vec2 p = vUv * uAspect;
     const float eps = 0.006;
     float h0 = basinFloor(p, tip);
     float hx = basinFloor(p + vec2(eps, 0.0), tip);
     float hy = basinFloor(p + vec2(0.0, eps), tip);
     vec2 g = vec2(hx - h0, hy - h0) / eps; // floor gradient
+    // the wall part of the gradient, which does not flip with the floor; the
+    // shading follows it, so the chrome looks the same in both halves
+    vec2 gw = g - tip * uBasinAxis.y * normalize(uAspect) / (0.5 * length(uAspect));
     // signed distance to the shoreline (sticker units, > 0 under water)
     float sd = (level - h0) / max(length(g), 1.0);
 
-    // bright chrome, rolled off by the floor's slope toward the key light and
+    // bright chrome, rolled off by the wall's slope toward the key light and
     // by the tilt of the sticker
     vec2 Lk = normalize(vec2(0.6, 0.8));
-    float slope = dot(g, Lk);
+    float slope = dot(gw, Lk);
     float roll = clamp(0.05 * slope - 0.9 * dot(N.xy, Lk), -0.3, 0.3);
     vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
                       smoothstep(-0.25, 0.25, roll));
     vec3 core = vec3(0.012, 0.014, 0.022);
-    // the pool: black at the shore, a little lighter toward the middle
-    float mid = smoothstep(0.014, 0.25, sd) * (0.6 + 0.4 * clamp(0.05 * slope, -1.0, 1.0));
-    vec3 pool = mix(core, vec3(0.07, 0.076, 0.09), mid);
+    // the pool: black at the shore, fading back to bright chrome inside, so a
+    // small pool is all dark and a full one is chrome with a dark rim
+    float shore = (1.0 - smoothstep(0.0, 0.10, sd)) * fade;
+    vec3 pool = mix(silver, core, shore);
     // the shoreline: a thin dark core with an interference fringe on each side
     const float band = 0.018;
-    float thick = 0.47 * (1.0 - smoothstep(0.0, band, abs(sd)));
+    float thick = 0.47 * (1.0 - smoothstep(0.0, band, abs(sd))) * fade;
     vec3 envL = sd < 0.0
       ? mix(silver, liquidFilm(thick), smoothstep(0.0, 0.10, thick))
       : mix(liquidFilm(thick), pool, smoothstep(0.6 * band, 1.25 * band, sd));
     envL = mix(envL, core, smoothstep(0.42, 0.52, thick));
 
-    // two studio lights catch the floor's curvature
-    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.05 * uLiquid));
+    // two studio lights catch the wall's curvature
+    vec3 Nl = normalize(N - vec3(gw, 0.0) * (0.05 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
