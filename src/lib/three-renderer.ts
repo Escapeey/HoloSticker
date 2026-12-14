@@ -214,6 +214,8 @@ uniform sampler2D uHeight; // ink coverage, mipmapped, drives the emboss
 uniform float uRelief;
 uniform float uPeelOn;
 uniform vec2 uLight;
+uniform float uFullHolo;    // 0..1: rainbow covers the whole surface
+uniform float uFullGlitter; // 0..1: glitter covers the whole surface
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -386,19 +388,34 @@ void main() {
   // ink > 100% also deepens the ink itself
   base.rgb = mix(base.rgb, base.rgb * base.rgb,
                  max(uInk - 1.0, 0.0) * (1.0 - brightness) * 0.8);
+  float flatness = smoothstep(0.25, 0.85, N.z);
+  vec3 film = rainbowFilm(cosT, vUv, R, flatness);
+
+  // ---- whole-surface coverage: the ink becomes holo / glitter material ----
+  // near-black ink (outlines) keeps its color; everything else takes the effect
+  float coverW = smoothstep(0.06, 0.30, brightness);
+  float holoCover = uFullHolo * coverW;
+  float glitterCover = uFullGlitter * coverW;
+  // 整体镭射: the surface color becomes the thin-film rainbow, keeping the
+  // artwork's light/dark structure
+  base.rgb = mix(base.rgb, mix(base.rgb, film * (0.45 + 0.55 * brightness), 0.8), holoCover);
+  // 整体闪粉: the surface color becomes dense glitter — per-cell brightness,
+  // hue follows the rainbow gradient
+  float gCell = hash(floor(vUv * 700.0));
+  base.rgb = mix(base.rgb, film * (0.30 + 1.0 * gCell * gCell), glitterCover);
 
   // ---- metallic flakes ----
   float flakeI = 0.0;
   vec3 flakeEnv = vec3(0.0);
-  if (uGrain > 0.01) {
-    float cell = hash(floor(vUv * 700.0));
-    float mask = smoothstep(1.0 - uGrain * 0.6, 1.0, cell);
+  if (uGrain > 0.01 || glitterCover > 0.001) {
+    float cell = gCell;
+    float mask = max(smoothstep(1.0 - uGrain * 0.6, 1.0, cell), glitterCover);
     float angleOff = (hash(vec2(cell, cell + 3.0)) - 0.5) * 0.3;
     vec3 pN = normalize(N + vec3(angleOff, angleOff * 0.7, 0.0));
     vec3 PR = reflect(-V, pN);
     float spark = pow(clamp(dot(pN, V) * 0.5 + 0.5, 0.0, 1.0), 8.0);
     flakeEnv = envSample(PR, 0.15) * mix(vec3(1.0), filmColor(dot(pN, V), vUv, PR, smoothstep(0.25, 0.85, N.z)), 0.9);
-    flakeI = clamp(mask * max(spark, 0.2) * 6.0, 0.0, 1.0) * min(uGrain * 2.0, 1.0);
+    flakeI = clamp(mask * max(spark, 0.2) * 6.0, 0.0, 1.0) * max(min(uGrain * 2.0, 1.0), glitterCover);
   }
 
   // ---- environment reflection with fresnel ----
@@ -428,15 +445,14 @@ void main() {
   vec3 rawSpec = env * (1.0 - rough * 0.6) * 1.35 + vec3(specKey * 0.6);
 
   float pool = poolField(vUv);
-  float band = smoothstep(0.35, 0.7, pool);
-  float flatness = smoothstep(0.25, 0.85, N.z);
-  vec3 film = rainbowFilm(cosT, vUv, R, flatness);
+  // 整体镭射: the rainbow bands spread over the whole covered surface
+  float band = mix(smoothstep(0.35, 0.7, pool), 1.0, holoCover);
 
   // per-cell glitter twinkle: micro-facets light up as the angle sweeps
   float twk = 1.0 + pow(0.5 + 0.5 * sin(hash(floor(vUv * 950.0)) * 6.28318 +
                                         cosT * 48.0),
                         20.0) *
-                    (uGrain * 1.2);
+                    (max(uGrain, glitterCover) * 1.2);
 
   vec3 specCol = rawSpec * specTint * fres;
   specCol *= mix(1.0, 0.5, uHolo * band);
@@ -574,6 +590,8 @@ export class HoloRenderer {
         uPeelQc: { value: 0 },
         uPeelMaxTheta: { value: 0 },
         uPeelActive: { value: 0 },
+        uFullHolo: { value: 0 },
+        uFullGlitter: { value: 0 },
       },
     })
 
@@ -955,6 +973,8 @@ export class HoloRenderer {
     u.uPeelOn.value = Math.min(1, s.peelAmount / 0.05)
     u.uInk.value = s.ink
     u.uRelief.value = s.relief
+    u.uFullHolo.value = s.fullHolo
+    u.uFullGlitter.value = s.fullGlitter
     const fin = FINISH_PARAMS[s.finish] ?? FINISH_PARAMS.holo
     u.uMetal.value = fin.metal
     u.uRough.value = fin.rough

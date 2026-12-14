@@ -48,6 +48,10 @@ export interface StickerSettings {
   hueShift: number
   /** Foil grain amount, 0–1 */
   grain: number
+  /** Whole-surface holo: the surface color becomes the rainbow film, 0–1 */
+  fullHolo: number
+  /** Whole-surface glitter: the surface color becomes dense glitter, 0–1 */
+  fullGlitter: number
   /** Rainbow pattern style */
   pattern: HoloPattern
   /** Corner being peeled */
@@ -81,6 +85,8 @@ export const defaultSettings: StickerSettings = {
   bands: 9,
   hueShift: 0,
   grain: 0,
+  fullHolo: 0,
+  fullGlitter: 0,
   pattern: "linear",
   peelDirection: "top-right",
   // start flat; dragging toward the lifted corner on the canvas flattens again

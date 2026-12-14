@@ -12,6 +12,7 @@
 - **画布手势**：移动指针让贴纸倾斜，彩虹随视角流动；左键拖动揭起；中键拖动旋转；滚轮调尺寸。
 - **全屏预览**：顶栏按钮一键把贴纸预览铺满屏幕（手机可用），右上角退出。
 - **自动展示**：侧边栏「展示」切换手动 / 自动；自动模式循环播放「全息扫光」或 8 个方向的「揭起再贴合」（与导出动画同一套时间线）。
+- **整体镭射 / 整体闪粉**：两个滑杆把整张贴纸的表面换成彩虹色或闪粉色（按原图亮度加权，黑色描边保留），可与五种质感自由叠加。
 - **导出**：透明 PNG（1024 / 2048 / 4096）；动画 GIF / MP4，两种动作「全息扫光」「揭起再贴合」，可选背景与速度。
 - **其他**：深色模式（工具栏按钮或 `D` 键）、左上角返回主页按钮。
 
@@ -100,7 +101,7 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 
 ### 贴纸 = 一张网格 + 一个着色器
 
-- 几何：`PlaneGeometry(1, 1, 160, 160)`，161×161 个顶点；揭起时在 CPU 端改顶点位置并重算法线。
+- 几何：`PlaneGeometry(1, 1, 160, 160)`，161×161 个顶点；揭起时由顶点着色器按参数弯曲，法线用有限差分求。
 - 材质：three.js `ShaderMaterial`（GLSL3），双面、透明；相机 `PerspectiveCamera(fov 24, z 3.2)`。
 
 ### 模切边 = 距离变换
@@ -119,6 +120,15 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 - **闪粉**：逐格哈希的微刻面，各自偏转法线取环境反射；另有随视角变化的闪烁项。
 - **环境**：程序化影棚——1024×512 等距柱状投影（渐变墙面 + 三个柔光箱），按粗糙度取 mip。
 - **浮雕**：油墨覆盖率高度图的梯度扰动法线（cotangent frame），油墨像凸起的印刷。
+
+### 整体镭射 / 整体闪粉 = 整张表面换材质
+
+两个滑杆（`fullHolo`、`fullGlitter`）不改变反光方式，只改变表面的颜色，覆盖范围是模切线以内的整张贴纸：
+
+- 覆盖量按原图亮度加权（`smoothstep(0.06, 0.30, 亮度)`），纯黑描边保持黑色；
+- **整体镭射**：表面颜色换成薄膜彩虹色（保留原图的明暗结构），彩虹带从「流动带」铺满到整张表面；
+- **整体闪粉**：表面颜色换成密集闪粉（每格随机亮度，色相跟随彩虹渐变），闪粉微刻面铺满；
+- 两者可叠加；与五种质感正交——质感管「怎么反光」，这两个管「是什么颜色」。
 
 ### 揭起 = 折叠线 + 锥形卷曲
 
@@ -190,7 +200,7 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
           │   ├─ 高度图 → uHeight
           │   └─ 三层贴图（底纸 / 空白箔 / 图案）→ 各层自己的 uMap
           ├─ updateGeometry()  缓存键：peelAmount | peelDirection | curl | 宽高比
-          │   └─ 折叠线 + 锥形卷曲 + 微拱 → 顶点 → 重算法线
+          │   └─ 折叠线 + 锥形卷曲 + 微拱 → 写入 uniform（顶点着色器里弯曲）
           └─ renderInternal()
               ├─ 写入 uniform（质感 / 彩虹 / 纹样 / 油墨 / 浮雕 / 光源）
               ├─ 层抬升、倾斜插值、投影
@@ -219,6 +229,8 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 | `bands` | 9 | 1–20 | 彩虹带频率 | `uBands` |
 | `hueShift` | 0 | 0–1 | 色相偏移 | `uHue` |
 | `grain` | 0 | 0–1 | 闪粉颗粒 | `uGrain` |
+| `fullHolo` | 0 | 0–1 | 整体镭射：表面颜色换成彩虹薄膜色 | `uFullHolo` |
+| `fullGlitter` | 0 | 0–1 | 整体闪粉：表面颜色换成密集闪粉 | `uFullGlitter` |
 | `pattern` | linear | linear / radial / patches | 纹样 | `uPattern` 0–2 |
 | `peelDirection` | top-right | 8 个方向 | 揭起方向 | 几何（`peelAngles`） |
 | `peelAmount` | 0 | 0–1 | 揭起程度 | 几何 + `uPeelOn` |
@@ -228,7 +240,7 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 | `background` | transparent | transparent / white / black | 预览背景 | 仅预览 |
 | `exportSize` | 2048 | 1024 / 2048 / 4096 | 导出尺寸 | 画布尺寸 |
 
-当前界面暴露的是：`finish`、`size`、`border`、`pattern`、`holoIntensity`、`background`、`exportSize`（以及手势改的 `peelDirection` / `peelAmount` / `size`）。其余参数仍在 `StickerSettings` 里并被渲染器读取，但没有对应控件。
+当前界面暴露的是：`finish`、`size`、`border`、`pattern`、`holoIntensity`、`fullHolo`、`fullGlitter`、`background`、`exportSize`（以及手势改的 `peelDirection` / `peelAmount` / `size`）。其余参数仍在 `StickerSettings` 里并被渲染器读取，但没有对应控件。
 
 质感预设的金属度 / 粗糙度：
 
@@ -240,7 +252,7 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 | matte | 0.05 | 0.8 |
 | chrome | 1.0 | 0.045 |
 
-着色器 uniform（22 个）：
+着色器 uniform（32 个）：
 
 | uniform | 类型 | 含义 |
 | --- | --- | --- |
@@ -265,6 +277,16 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 | `uPeelOn` | float | 揭起着色开关（随揭起程度渐入） |
 | `uLight` | vec2 | 光源位置 |
 | `uCurlH` | float | 卷曲高度归一化（AO 用） |
+| `uAspect` | vec2 | 贴纸宽高比适配（sx, sy） |
+| `uPeelDir` | vec2 | 揭起行进方向 |
+| `uFoldC` | float | 折叠线位置 |
+| `uPeelR` | float | 卷曲半径 |
+| `uPeelCone` | float | 锥形程度（边 0 / 对角 1） |
+| `uPeelQc` | float | 被揭角在垂直轴上的偏移 |
+| `uPeelMaxTheta` | float | 最大翻折角 |
+| `uPeelActive` | float | 是否有揭起（0 / 1） |
+| `uFullHolo` | float | 整体镭射覆盖量 |
+| `uFullGlitter` | float | 整体闪粉覆盖量 |
 
 导出规格：
 

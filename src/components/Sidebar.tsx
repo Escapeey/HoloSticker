@@ -372,6 +372,24 @@ export function Sidebar({
           format={(v) => `${Math.round(v * 100)}%`}
           onChange={(v) => onChange({ holoIntensity: v })}
         />
+        <SliderRow
+          label="整体镭射"
+          value={settings.fullHolo}
+          min={0}
+          max={1}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(v) => onChange({ fullHolo: v })}
+        />
+        <SliderRow
+          label="整体闪粉"
+          value={settings.fullGlitter}
+          min={0}
+          max={1}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(v) => onChange({ fullGlitter: v })}
+        />
       </section>
 
       <section className="space-y-3 rounded-lg bg-card neu-surface p-4 shadow-neu-raised-sm">
