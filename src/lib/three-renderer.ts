@@ -515,7 +515,7 @@ void main() {
     // catches white and the flank that faces away goes black
     float facing = dot(g, Lk) / max(length(g), 0.001);
     float flank = exp(-abs(sd) / 0.05) * fade;
-    float relief = -sign(sd) * facing * flank;
+    float relief = sign(sd) * facing * flank;
     vec3 chrome = mix(silver, core, clamp(-relief, 0.0, 1.0));
     chrome = mix(chrome, vec3(1.0), clamp(relief, 0.0, 1.0) * 0.85);
     // the crease itself: a thin dark core with an interference fringe on each side
