@@ -53,6 +53,32 @@ function edt(inside: Uint8Array, W: number, H: number): Float32Array {
   return dist
 }
 
+/** In-place box blur (radius r, edges clamped), one pass over each axis. */
+function boxBlur(a: Float32Array, tmp: Float32Array, w: number, h: number, r: number) {
+  const win = 2 * r + 1
+  for (let y = 0; y < h; y++) {
+    const row = y * w
+    let sum = 0
+    for (let k = -r; k <= r; k++) sum += a[row + (k < 0 ? 0 : k >= w ? w - 1 : k)]
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / win
+      const add = x + r + 1
+      const sub = x - r
+      sum += a[row + (add >= w ? w - 1 : add)] - a[row + (sub < 0 ? 0 : sub)]
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = 0
+    for (let k = -r; k <= r; k++) sum += tmp[(k < 0 ? 0 : k >= h ? h - 1 : k) * w + x]
+    for (let y = 0; y < h; y++) {
+      a[y * w + x] = sum / win
+      const add = y + r + 1
+      const sub = y - r
+      sum += tmp[(add >= h ? h - 1 : add) * w + x] - tmp[(sub < 0 ? 0 : sub) * w + x]
+    }
+  }
+}
+
 /**
  * Distance to the die-cut source shape with cut tolerance: a morphological
  * closing (dilate by tol, erode by tol) fills interior counters and bridges
@@ -222,6 +248,9 @@ uniform float uInkTint;     // 0..1: reflection takes the ink color (printed met
 uniform float uLiquid;      // 0..1: liquid-metal surface
 uniform float uPhase;       // flow phase in radians (periodic, so loops are seamless)
 uniform vec2 uAspect;        // sx, sy: sticker aspect fit inside the unit plane
+uniform sampler2D uBasin;   // depth inside the die-cut outline: 0 at the cut line, 1 deepest
+uniform vec2 uBasinAxis;     // x: centre of the sticker along the inlet→far diagonal, y: 1 / half its extent
+uniform vec4 uBasinRange;    // lowest / highest floor per half cycle: (fill min, fill max, drain min, drain max)
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -348,23 +377,16 @@ vec3 filmColor(float cosT, vec2 uv, vec3 R, float flatness) {
   return mix(vec3(1.0), rainbowFilm(cosT, uv, R, flatness), uHolo);
 }
 
-// liquid-metal surface: one drop that crosses the sticker. It swells from
-// nothing at one end, its ripples spread until they fill the shape, then it
-// shrinks away at the far end. uPhase runs 0..2π per cycle, so the surface
-// is flat at both ends of the loop and exports join up seamlessly. p is in
-// sticker space (uv scaled by uAspect), so the rings stay round on any shape.
-float liquidHeight(vec2 p) {
-  float s = fract(uPhase / 6.2831853);
-  vec2 c = mix(vec2(0.15, 0.15), vec2(0.85, 0.85), s) * uAspect;
-  float amp = sin(3.14159265 * s);
-  float sigma = mix(0.10, 0.42, amp);
-  float x = length(p - c) / sigma;
-  float env = amp * exp(-1.2 * x * x);
-  // chirped ripples: wide rings near the center, denser further out, and
-  // they drift outward as the drop swells
-  float ph = 14.0 * (x + 0.4 * x * x) - 3.0 * uPhase;
-  return env * (0.05 + 0.012 * cos(ph))
-       + 0.02 * vnoise(p * 1.3 + vec2(cos(uPhase), sin(uPhase)) * 0.3);
+// liquid metal as water in a basin whose walls are the die-cut outline: the
+// floor climbs from the inlet corner (lower left) to the far corner and rises
+// toward the walls. tip = +1 slopes the floor that way, -1 the other way.
+// p is in sticker space (uv scaled by uAspect); the slope is measured over
+// the sticker's own extent along the diagonal, so it spans -1..1 on any shape.
+float basinFloor(vec2 p, float tip) {
+  float depth = texture(uBasin, p / uAspect).r; // 0 at the cut line, 1 deepest
+  float wall = 1.0 - depth;
+  float along = dot(p - 0.5 * uAspect, normalize(uAspect)) / (0.5 * length(uAspect));
+  return tip * (along - uBasinAxis.x) * uBasinAxis.y + wall * wall;
 }
 
 // thin-film interference: reflectance per channel for an optical path d (µm).
@@ -374,21 +396,11 @@ vec3 thinFilm(float d) {
   return 0.5 + 0.5 * cos(ph);
 }
 
-// liquid-metal environment, driven by how far the surface tilts (e = 0 flat,
-// more negative = steeper): a silver studio, a thin interference film as the
-// tilt grows, and a dark core where it is steepest. The tilt is the same in
-// every direction around a ripple, so the bands close into full rings.
-vec3 liquidEnv(float e) {
-  vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
-                    smoothstep(-0.25, 0.25, e));
-  // film thickness grows with the tilt; the zone is narrow so fringes stay thin
-  float d = (-e - 0.23) / 0.10 * 0.42;
-  vec3 film = thinFilm(clamp(d, 0.0, 0.42));
-  // mostly neutral fringes with only a hint of colour
-  film = mix(vec3(dot(film, vec3(0.2126, 0.7152, 0.0722))), film, 0.45);
-  vec3 c = mix(silver, film, smoothstep(0.0, 0.10, d));
-  c = mix(c, vec3(0.012, 0.014, 0.022), smoothstep(0.42, 0.52, d));
-  return c;
+// the same film with most of its saturation taken out: neutral fringes that
+// keep only a hint of colour
+vec3 liquidFilm(float d) {
+  vec3 f = thinFilm(d);
+  return mix(vec3(dot(f, vec3(0.2126, 0.7152, 0.0722))), f, 0.45);
 }
 
 void main() {
@@ -453,20 +465,54 @@ void main() {
   float gCell = hash(floor(vUv * 700.0));
   base.rgb = mix(base.rgb, film * (0.30 + 1.0 * gCell * gCell), glitterCover);
 
-  // ---- liquid metal: mirror chrome on a slowly flowing surface ----
-  // The surface is a drifting height field; its gradient bends the normal, so
-  // a sharp sky / ground horizon ripples across the sticker and slides as the
-  // liquid moves or the sticker tilts. No diffuse: color is all reflection.
+  // ---- liquid metal: chrome water rising in a basin shaped like the sticker ----
+  // The die-cut outline is the basin wall and the floor slopes from the inlet
+  // corner to the far corner. Through the first half of the cycle the water
+  // level climbs: a dark pool opens at the inlet end, spreads until it fills
+  // the shape, and the last dry ground at the far end shrinks away. Through
+  // the second half the basin tips the other way and the water drains to the
+  // far corner, so again the shoreline starts small at the inlet end and
+  // vanishes at the far end. No diffuse: color is all reflection.
   if (uLiquid > 0.001) {
-    vec2 q = vUv * uAspect;
-    float h0 = liquidHeight(q);
-    float hx = liquidHeight(q + vec2(0.02, 0.0));
-    float hy = liquidHeight(q + vec2(0.0, 0.02));
-    vec2 g = vec2(hx - h0, hy - h0) / 0.02;
-    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.22 * uLiquid));
+    float s = fract(uPhase / 6.2831853);
+    float tip = s < 0.5 ? 1.0 : -1.0;
+    // the level sweeps the sticker's own floor range, so the pool is born at
+    // the start of the half and the last dry ground is gone at its end; the
+    // curve starts slowly (a small pool) and quickens over the last thin rim
+    float lo = s < 0.5 ? uBasinRange.x : uBasinRange.z;
+    float hi = s < 0.5 ? uBasinRange.y : uBasinRange.w;
+    float level = mix(lo - 0.03, hi + 0.03, pow(1.0 - abs(2.0 * s - 1.0), 1.4));
+    vec2 p = vUv * uAspect;
+    const float eps = 0.006;
+    float h0 = basinFloor(p, tip);
+    float hx = basinFloor(p + vec2(eps, 0.0), tip);
+    float hy = basinFloor(p + vec2(0.0, eps), tip);
+    vec2 g = vec2(hx - h0, hy - h0) / eps; // floor gradient
+    // signed distance to the shoreline (sticker units, > 0 under water)
+    float sd = (level - h0) / max(length(g), 1.0);
+
+    // bright chrome, rolled off by the floor's slope toward the key light and
+    // by the tilt of the sticker
+    vec2 Lk = normalize(vec2(0.6, 0.8));
+    float slope = dot(g, Lk);
+    float roll = clamp(0.05 * slope - 0.9 * dot(N.xy, Lk), -0.3, 0.3);
+    vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
+                      smoothstep(-0.25, 0.25, roll));
+    vec3 core = vec3(0.012, 0.014, 0.022);
+    // the pool: black at the shore, a little lighter toward the middle
+    float mid = smoothstep(0.014, 0.25, sd) * (0.6 + 0.4 * clamp(0.05 * slope, -1.0, 1.0));
+    vec3 pool = mix(core, vec3(0.07, 0.076, 0.09), mid);
+    // the shoreline: a thin dark core with an interference fringe on each side
+    const float band = 0.018;
+    float thick = 0.47 * (1.0 - smoothstep(0.0, band, abs(sd)));
+    vec3 envL = sd < 0.0
+      ? mix(silver, liquidFilm(thick), smoothstep(0.0, 0.10, thick))
+      : mix(liquidFilm(thick), pool, smoothstep(0.6 * band, 1.25 * band, sd));
+    envL = mix(envL, core, smoothstep(0.42, 0.52, thick));
+
+    // two studio lights catch the floor's curvature
+    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.05 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
-    // silver studio, interference film and dark core by tilt, plus two lights
-    vec3 envL = liquidEnv(-2.0 * length(Nl.xy));
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
     envL += vec3(0.75, 0.85, 1.0) *
@@ -727,6 +773,9 @@ export class HoloRenderer {
         uInkTint: { value: 0 },
         uLiquid: { value: 0 },
         uPhase: { value: 0 },
+        uBasin: { value: null },
+        uBasinAxis: { value: new THREE.Vector2(0, 1) },
+        uBasinRange: { value: new THREE.Vector4(-1, 2, -1, 2) },
       },
     })
 
@@ -883,6 +932,100 @@ export class HoloRenderer {
     const oldH = this.material.uniforms.uHeight.value as THREE.Texture | null
     oldH?.dispose()
     this.material.uniforms.uHeight.value = htex
+
+    // basin floor for the liquid-metal finish: how deep each texel sits
+    // inside the die-cut outline, 0 at the cut line and 1 at the deepest
+    // point. A small blur rounds the creases the distance transform leaves
+    // along the shape's medial axis, so the shoreline stays a smooth curve.
+    const depth = new Float32Array(ow * oh)
+    for (let y = 0; y < oh; y++) {
+      for (let x = 0; x < ow; x++) {
+        const ax = x - off
+        const ay = y - off
+        const d =
+          ax >= -pad && ax < w + pad && ay >= -pad && ay < h + pad
+            ? dist[(ay + pad) * W + ax + pad]
+            : MAXD
+        depth[y * ow + x] = Math.max(0, borderPx - d)
+      }
+    }
+    const blurR = Math.max(2, Math.round(Math.max(ow, oh) / 170))
+    const blurTmp = new Float32Array(ow * oh)
+    boxBlur(depth, blurTmp, ow, oh, blurR)
+    boxBlur(depth, blurTmp, ow, oh, blurR)
+    let deepest = 1
+    for (let i = 0; i < depth.length; i++) {
+      if (depth[i] > deepest) deepest = depth[i]
+    }
+
+    // the floor's slope runs along the diagonal. Measure it over the sticker's
+    // own extent, and find the lowest and highest floor for each tipping
+    // direction, so the level sweep uses the whole cycle on any shape.
+    const bAspect = ow / oh
+    const bsx = bAspect >= 1 ? 1 : bAspect
+    const bsy = bAspect >= 1 ? 1 / bAspect : 1
+    const bLen = Math.hypot(bsx, bsy)
+    const raw = blurTmp
+    let aMin = Infinity
+    let aMax = -Infinity
+    for (let y = 0; y < oh; y++) {
+      const v = (0.5 - (y + 0.5) / oh) * bsy
+      for (let x = 0; x < ow; x++) {
+        const i = y * ow + x
+        if (depth[i] <= 0.5) continue
+        const a =
+          (((x + 0.5) / ow - 0.5) * bsx * (bsx / bLen) + v * (bsy / bLen)) /
+          (0.5 * bLen)
+        raw[i] = a
+        if (a < aMin) aMin = a
+        if (a > aMax) aMax = a
+      }
+    }
+    const bu = this.material.uniforms
+    if (aMax > aMin) {
+      const aMid = (aMin + aMax) / 2
+      const aInv = 2 / (aMax - aMin)
+      let lo1 = Infinity
+      let hi1 = -Infinity
+      let lo2 = Infinity
+      let hi2 = -Infinity
+      for (let i = 0; i < depth.length; i++) {
+        if (depth[i] <= 0.5) continue
+        const a = (raw[i] - aMid) * aInv
+        const wall = 1 - depth[i] / deepest
+        const w2 = wall * wall
+        const h1 = a + w2
+        const h2 = -a + w2
+        if (h1 < lo1) lo1 = h1
+        if (h1 > hi1) hi1 = h1
+        if (h2 < lo2) lo2 = h2
+        if (h2 > hi2) hi2 = h2
+      }
+      ;(bu.uBasinAxis.value as THREE.Vector2).set(aMid, aInv)
+      ;(bu.uBasinRange.value as THREE.Vector4).set(lo1, hi1, lo2, hi2)
+    } else {
+      ;(bu.uBasinAxis.value as THREE.Vector2).set(0, 1)
+      ;(bu.uBasinRange.value as THREE.Vector4).set(-1, 2, -1, 2)
+    }
+    const bout = new Uint8ClampedArray(new ArrayBuffer(ow * oh * 4))
+    for (let i = 0; i < depth.length; i++) {
+      const v = Math.round((255 * depth[i]) / deepest)
+      bout[i * 4] = v
+      bout[i * 4 + 1] = v
+      bout[i * 4 + 2] = v
+      bout[i * 4 + 3] = 255
+    }
+    const bc = document.createElement("canvas")
+    bc.width = ow
+    bc.height = oh
+    bc.getContext("2d")!.putImageData(new ImageData(bout, ow, oh), 0, 0)
+    const btex = new THREE.CanvasTexture(bc)
+    btex.colorSpace = THREE.NoColorSpace
+    btex.generateMipmaps = true
+    btex.minFilter = THREE.LinearMipmapLinearFilter
+    const oldB = this.material.uniforms.uBasin.value as THREE.Texture | null
+    oldB?.dispose()
+    this.material.uniforms.uBasin.value = btex
 
     // ---- exploded production layers: backing / kiss-cut blank / art ----
     for (const m of this.layerMeshes) {
@@ -1120,9 +1263,9 @@ export class HoloRenderer {
     ;(u.uTint.value as THREE.Vector3).set(...(fin.tint ?? [1, 1, 1]))
     u.uInkTint.value = fin.inkTint ?? 0
     u.uLiquid.value = fin.liquid ?? 0
-    // preview flows on its own clock; exports pass a phase that loops over
+    // preview runs on its own clock; exports pass a phase that loops over
     // the animation, so the surface returns to where it started
-    // one drop per cycle: wrap the clock so the cycle repeats forever
+    // one fill and one drain per cycle: wrap the clock so it repeats forever
     u.uPhase.value =
       (input.phase ?? (performance.now() / 1000) * 0.55) % (Math.PI * 2)
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
