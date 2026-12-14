@@ -221,6 +221,7 @@ uniform vec3 uTint;         // metal reflection tint (steel / aluminium)
 uniform float uInkTint;     // 0..1: reflection takes the ink color (printed metal)
 uniform float uLiquid;      // 0..1: liquid-metal surface
 uniform float uPhase;       // flow phase in radians (periodic, so loops are seamless)
+uniform vec2 uAspect;        // sx, sy: sticker aspect fit inside the unit plane
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -347,15 +348,23 @@ vec3 filmColor(float cosT, vec2 uv, vec3 R, float flatness) {
   return mix(vec3(1.0), rainbowFilm(cosT, uv, R, flatness), uHolo);
 }
 
-// liquid-metal surface height: two smooth noise layers, the domain first
-// swirled by a slowly turning flow and then carried around a circle, so the
-// surface moves like a liquid and is periodic in uPhase (a loop of 2*PI
-// returns to the same surface)
-float liquidHeight(vec2 p, float ph) {
-  vec2 w = p + 0.35 * vec2(sin(p.y * 1.7 + ph), cos(p.x * 1.5 - ph));
-  float a = vnoise(w * 0.9 + vec2(cos(ph), sin(ph)) * 0.5 + 3.1);
-  float b = vnoise(w * 1.9 + vec2(cos(ph * 2.0 + 1.7), sin(ph * 2.0 + 1.7)) * 0.35 + 11.7);
-  return a * 0.65 + b * 0.35;
+// liquid-metal surface: one drop that crosses the sticker. It swells from
+// nothing at one end, its ripples spread until they fill the shape, then it
+// shrinks away at the far end. uPhase runs 0..2π per cycle, so the surface
+// is flat at both ends of the loop and exports join up seamlessly. p is in
+// sticker space (uv scaled by uAspect), so the rings stay round on any shape.
+float liquidHeight(vec2 p) {
+  float s = fract(uPhase / 6.2831853);
+  vec2 c = mix(vec2(0.15, 0.15), vec2(0.85, 0.85), s) * uAspect;
+  float amp = sin(3.14159265 * s);
+  float sigma = mix(0.10, 0.42, amp);
+  float x = length(p - c) / sigma;
+  float env = amp * exp(-1.2 * x * x);
+  // chirped ripples: wide rings near the center, denser further out, and
+  // they drift outward as the drop swells
+  float ph = 14.0 * (x + 0.4 * x * x) - 3.0 * uPhase;
+  return env * (0.05 + 0.012 * cos(ph))
+       + 0.02 * vnoise(p * 1.3 + vec2(cos(uPhase), sin(uPhase)) * 0.3);
 }
 
 // thin-film interference: reflectance per channel for an optical path d (µm).
@@ -365,16 +374,14 @@ vec3 thinFilm(float d) {
   return 0.5 + 0.5 * cos(ph);
 }
 
-// liquid-metal environment: a silver studio, and below the horizon a dark
-// core. Between them sits a thin film whose thickness grows with the dip, so
-// its interference fringes follow the liquid's own level sets: every dip
-// into the core is wrapped in rings that move with the surface.
-vec3 liquidEnv(vec3 R) {
-  float e = R.y;
+// liquid-metal environment, driven by how far the surface tilts (e = 0 flat,
+// more negative = steeper): a silver studio, a thin interference film as the
+// tilt grows, and a dark core where it is steepest. The tilt is the same in
+// every direction around a ripple, so the bands close into full rings.
+vec3 liquidEnv(float e) {
   vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
-                    smoothstep(-0.6, 0.4, e));
-  // film thickness grows as the reflection dips below e = -0.23; the zone is
-  // narrow so the fringes stay thin
+                    smoothstep(-0.25, 0.25, e));
+  // film thickness grows with the tilt; the zone is narrow so fringes stay thin
   float d = (-e - 0.23) / 0.10 * 0.42;
   vec3 film = thinFilm(clamp(d, 0.0, 0.42));
   // mostly neutral fringes with only a hint of colour
@@ -451,15 +458,15 @@ void main() {
   // a sharp sky / ground horizon ripples across the sticker and slides as the
   // liquid moves or the sticker tilts. No diffuse: color is all reflection.
   if (uLiquid > 0.001) {
-    vec2 q = vUv * 2.2;
-    float h0 = liquidHeight(q, uPhase);
-    float hx = liquidHeight(q + vec2(0.02, 0.0), uPhase);
-    float hy = liquidHeight(q + vec2(0.0, 0.02), uPhase);
+    vec2 q = vUv * uAspect;
+    float h0 = liquidHeight(q);
+    float hx = liquidHeight(q + vec2(0.02, 0.0));
+    float hy = liquidHeight(q + vec2(0.0, 0.02));
     vec2 g = vec2(hx - h0, hy - h0) / 0.02;
     vec3 Nl = normalize(N - vec3(g, 0.0) * (0.22 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
-    // silver studio, interference film and dark core, plus two lights
-    vec3 envL = liquidEnv(Rl);
+    // silver studio, interference film and dark core by tilt, plus two lights
+    vec3 envL = liquidEnv(-2.0 * length(Nl.xy));
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
     envL += vec3(0.75, 0.85, 1.0) *
@@ -1115,7 +1122,9 @@ export class HoloRenderer {
     u.uLiquid.value = fin.liquid ?? 0
     // preview flows on its own clock; exports pass a phase that loops over
     // the animation, so the surface returns to where it started
-    u.uPhase.value = input.phase ?? (performance.now() / 1000) * 0.9
+    // one drop per cycle: wrap the clock so the cycle repeats forever
+    u.uPhase.value =
+      (input.phase ?? (performance.now() / 1000) * 0.55) % (Math.PI * 2)
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
 
     // blob shadow follows sticker size, offset away from the light
