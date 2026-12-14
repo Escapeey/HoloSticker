@@ -347,30 +347,36 @@ vec3 filmColor(float cosT, vec2 uv, vec3 R, float flatness) {
   return mix(vec3(1.0), rainbowFilm(cosT, uv, R, flatness), uHolo);
 }
 
-// liquid-metal surface height: two noise layers drifting on circles, so the
-// flow is periodic in uPhase (a loop of 2*PI returns to the same surface)
-float liquidHeight(vec2 p, vec2 d1, vec2 d2) {
-  return vnoise(p + d1 + 3.1) * 0.62 + vnoise(p * 2.3 + d2 + 11.7) * 0.38;
+// liquid-metal surface height: two smooth noise layers, the domain first
+// swirled by a slowly turning flow and then carried around a circle, so the
+// surface moves like a liquid and is periodic in uPhase (a loop of 2*PI
+// returns to the same surface)
+float liquidHeight(vec2 p, float ph) {
+  vec2 w = p + 0.35 * vec2(sin(p.y * 1.7 + ph), cos(p.x * 1.5 - ph));
+  float a = vnoise(w * 0.9 + vec2(cos(ph), sin(ph)) * 0.5 + 3.1);
+  float b = vnoise(w * 1.9 + vec2(cos(ph * 2.0 + 1.7), sin(ph * 2.0 + 1.7)) * 0.35 + 11.7);
+  return a * 0.65 + b * 0.35;
 }
 
-// liquid-metal environment: a silver studio above a dark core, with thin
-// orange / white / blue / black fringes in between. The wavy normal maps
-// every height level of the surface to one band, so each dip into the dark
-// core is wrapped in nested rings, like ripples on water.
+// thin-film interference: reflectance per channel for an optical path d (µm).
+// The half-wave shift makes d = 0 dark; the first-order colours follow.
+vec3 thinFilm(float d) {
+  vec3 ph = 6.2831853 * d / vec3(0.65, 0.53, 0.45) + 3.14159265;
+  return 0.5 + 0.5 * cos(ph);
+}
+
+// liquid-metal environment: a silver studio, and below the horizon a dark
+// core. Between them sits a thin film whose thickness grows with the dip, so
+// its interference fringes follow the liquid's own level sets: every dip
+// into the core is wrapped in rings that move with the surface.
 vec3 liquidEnv(vec3 R) {
-  float e = R.y + 0.05 * sin(atan(R.z, R.x) * 3.0);
+  float e = R.y;
   vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
-                    smoothstep(-0.15, 0.75, e));
-  float t = (e + 0.62) / 0.31;
-  vec3 c = vec3(0.012, 0.014, 0.022);
-  c = mix(c, vec3(1.0, 0.42, 0.06), smoothstep(0.26, 0.29, t));
-  c = mix(c, vec3(1.0), smoothstep(0.35, 0.38, t));
-  c = mix(c, vec3(0.08, 0.32, 1.0), smoothstep(0.44, 0.47, t));
-  c = mix(c, vec3(0.015), smoothstep(0.53, 0.56, t));
-  c = mix(c, vec3(1.0), smoothstep(0.62, 0.65, t));
-  c = mix(c, vec3(1.0, 0.48, 0.08), smoothstep(0.71, 0.74, t));
-  c = mix(c, vec3(0.12, 0.38, 1.0), smoothstep(0.80, 0.83, t));
-  c = mix(c, silver, smoothstep(0.90, 1.0, t));
+                    smoothstep(-0.6, 0.4, e));
+  // film thickness grows as the reflection dips below e = -0.15
+  float d = (-e - 0.15) / 0.18 * 0.42;
+  vec3 c = mix(silver, thinFilm(clamp(d, 0.0, 0.42)), smoothstep(0.0, 0.10, d));
+  c = mix(c, vec3(0.012, 0.014, 0.022), smoothstep(0.42, 0.52, d));
   return c;
 }
 
@@ -442,16 +448,13 @@ void main() {
   // liquid moves or the sticker tilts. No diffuse: color is all reflection.
   if (uLiquid > 0.001) {
     vec2 q = vUv * 2.2;
-    vec2 d1 = vec2(cos(uPhase), sin(uPhase)) * 0.55;
-    vec2 d2 = vec2(cos(uPhase * 2.0 + 1.7), sin(uPhase * 2.0 + 1.7)) * 0.35;
-    float h0 = liquidHeight(q, d1, d2);
-    float hx = liquidHeight(q + vec2(0.02, 0.0), d1, d2);
-    float hy = liquidHeight(q + vec2(0.0, 0.02), d1, d2);
+    float h0 = liquidHeight(q, uPhase);
+    float hx = liquidHeight(q + vec2(0.02, 0.0), uPhase);
+    float hy = liquidHeight(q + vec2(0.0, 0.02), uPhase);
     vec2 g = vec2(hx - h0, hy - h0) / 0.02;
-    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.30 * uLiquid));
+    vec3 Nl = normalize(N - vec3(g, 0.0) * (0.22 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
-    // banded chrome environment plus two lights; the wavy normal makes the
-    // bands ripple into rings
+    // silver studio, interference film and dark core, plus two lights
     vec3 envL = liquidEnv(Rl);
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
