@@ -353,6 +353,27 @@ float liquidHeight(vec2 p, vec2 d1, vec2 d2) {
   return vnoise(p + d1 + 3.1) * 0.62 + vnoise(p * 2.3 + d2 + 11.7) * 0.38;
 }
 
+// liquid-metal environment: a silver studio above a dark core, with thin
+// orange / white / blue / black fringes in between. The wavy normal maps
+// every height level of the surface to one band, so each dip into the dark
+// core is wrapped in nested rings, like ripples on water.
+vec3 liquidEnv(vec3 R) {
+  float e = R.y + 0.05 * sin(atan(R.z, R.x) * 3.0);
+  vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
+                    smoothstep(-0.15, 0.75, e));
+  float t = (e + 0.62) / 0.31;
+  vec3 c = vec3(0.012, 0.014, 0.022);
+  c = mix(c, vec3(1.0, 0.42, 0.06), smoothstep(0.26, 0.29, t));
+  c = mix(c, vec3(1.0), smoothstep(0.35, 0.38, t));
+  c = mix(c, vec3(0.08, 0.32, 1.0), smoothstep(0.44, 0.47, t));
+  c = mix(c, vec3(0.015), smoothstep(0.53, 0.56, t));
+  c = mix(c, vec3(1.0), smoothstep(0.62, 0.65, t));
+  c = mix(c, vec3(1.0, 0.48, 0.08), smoothstep(0.71, 0.74, t));
+  c = mix(c, vec3(0.12, 0.38, 1.0), smoothstep(0.80, 0.83, t));
+  c = mix(c, silver, smoothstep(0.90, 1.0, t));
+  return c;
+}
+
 void main() {
   vec4 base = texture(uMap, vUv);
   if (base.a < 0.05) discard;
@@ -429,14 +450,9 @@ void main() {
     vec2 g = vec2(hx - h0, hy - h0) / 0.02;
     vec3 Nl = normalize(N - vec3(g, 0.0) * (0.30 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
-    // chrome environment: cool graded ground, bright sky, a glowing horizon
-    // line and two lights; the wavy normal makes the horizon ripple
-    float sky = smoothstep(-0.06, 0.08, Rl.y);
-    vec3 ground = mix(vec3(0.06, 0.07, 0.10), vec3(0.30, 0.33, 0.40),
-                      smoothstep(-0.8, 0.0, Rl.y));
-    vec3 envL = mix(ground, vec3(0.93, 0.96, 1.0), sky);
-    float hl = Rl.y / 0.045;
-    envL += vec3(1.0) * exp(-hl * hl) * 0.35;
+    // banded chrome environment plus two lights; the wavy normal makes the
+    // bands ripple into rings
+    vec3 envL = liquidEnv(Rl);
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
     envL += vec3(0.75, 0.85, 1.0) *
@@ -445,7 +461,7 @@ void main() {
     // the print stays readable under the chrome: a little ink of its own,
     // the rest is the tinted reflection
     vec3 ink = mix(uTint, base.rgb * 1.25 + 0.05, uInkTint);
-    vec3 col = ink * (0.22 + envL * 0.95) * fresL;
+    vec3 col = ink * (0.06 + envL * 1.05) * fresL;
     col *= mix(1.0, 0.88, (1.0 - vAO) * uPeelOn * step(0.02, vAO));
     outColor = vec4(lin2srgb(col), base.a);
     return;
@@ -595,7 +611,7 @@ const FINISH_PARAMS: Record<
     rough: 0.04,
     liquid: 1,
     tint: [0.95, 0.96, 0.98],
-    inkTint: 0.7,
+    inkTint: 0.1,
   },
 }
 
