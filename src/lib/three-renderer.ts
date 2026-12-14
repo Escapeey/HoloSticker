@@ -472,9 +472,10 @@ void main() {
   // water fills the shape, and the last dry ground at the far end shrinks
   // away. Through the second half the basin tips the other way and the water
   // drains to the far corner, so again the shoreline starts small at the
-  // inlet end and vanishes at the far end. The dark follows the shoreline
-  // and fades back to bright chrome inside the pool, so the surface never
-  // turns into a black fill. No diffuse: color is all reflection.
+  // inlet end and vanishes at the far end. The shoreline is a crease: water
+  // and dry ground both read as raised chrome and only the crease goes dark,
+  // so the surface never turns into a black fill. No diffuse: color is all
+  // reflection.
   if (uLiquid > 0.001) {
     float s = fract(uPhase / 6.2831853);
     float tip = s < 0.5 ? 1.0 : -1.0;
@@ -509,20 +510,22 @@ void main() {
     vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
                       smoothstep(-0.25, 0.25, roll));
     vec3 core = vec3(0.012, 0.014, 0.022);
-    // the pool: black at the shore, fading back to bright chrome inside, so a
-    // small pool is all dark and a full one is chrome with a dark rim
-    float shore = (1.0 - smoothstep(0.0, 0.10, sd)) * fade;
-    vec3 pool = mix(silver, core, shore);
-    // the shoreline: a thin dark core with an interference fringe on each side
+    // the shoreline is a crease between two sheets of chrome that both stand
+    // proud: each rolls down into it, so the flank that faces the key light
+    // catches white and the flank that faces away goes black
+    float facing = dot(g, Lk) / max(length(g), 0.001);
+    float flank = exp(-abs(sd) / 0.05) * fade;
+    float relief = -sign(sd) * facing * flank;
+    vec3 chrome = mix(silver, core, clamp(-relief, 0.0, 1.0));
+    chrome = mix(chrome, vec3(1.0), clamp(relief, 0.0, 1.0) * 0.85);
+    // the crease itself: a thin dark core with an interference fringe on each side
     const float band = 0.018;
     float thick = 0.47 * (1.0 - smoothstep(0.0, band, abs(sd))) * fade;
-    vec3 envL = sd < 0.0
-      ? mix(silver, liquidFilm(thick), smoothstep(0.0, 0.10, thick))
-      : mix(liquidFilm(thick), pool, smoothstep(0.6 * band, 1.25 * band, sd));
+    vec3 envL = mix(chrome, liquidFilm(thick), smoothstep(0.0, 0.10, thick));
     envL = mix(envL, core, smoothstep(0.42, 0.52, thick));
 
-    // two studio lights catch the wall's curvature
-    vec3 Nl = normalize(N - vec3(gw, 0.0) * (0.05 * uLiquid));
+    // two studio lights catch the raised edges
+    vec3 Nl = normalize(N + vec3(gw, 0.0) * (0.05 * uLiquid));
     vec3 Rl = reflect(-V, Nl);
     envL += vec3(1.0, 0.98, 0.95) *
             pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
