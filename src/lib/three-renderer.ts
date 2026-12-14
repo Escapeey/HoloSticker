@@ -474,8 +474,9 @@ void main() {
   // drains to the far corner, so again the shoreline starts small at the
   // inlet end and vanishes at the far end. The shoreline is a crease: water
   // and dry ground both read as raised chrome and only the crease goes dark,
-  // so the surface never turns into a black fill. No diffuse: color is all
-  // reflection.
+  // so the surface never turns into a black fill. The water itself is level:
+  // flat, even chrome, a touch darker than the dry ground's relief. No
+  // diffuse: color is all reflection.
   if (uLiquid > 0.001) {
     float s = fract(uPhase / 6.2831853);
     float tip = s < 0.5 ? 1.0 : -1.0;
@@ -503,12 +504,21 @@ void main() {
     float sd = (level - h0) / max(length(g), 1.0);
 
     // bright chrome, rolled off by the wall's slope toward the key light and
-    // by the tilt of the sticker
-    vec2 Lk = normalize(vec2(0.6, 0.8));
+    // by the tilt of the sticker. The key light follows the light position
+    // control, as in the other finishes.
+    vec2 Ldir = uLight - 0.5;
+    vec2 Lk = dot(Ldir, Ldir) > 1e-4 ? normalize(Ldir) : vec2(0.6, 0.8);
     float slope = dot(gw, Lk);
     float roll = clamp(0.05 * slope - 0.9 * dot(N.xy, Lk), -0.3, 0.3);
     vec3 silver = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
                       smoothstep(-0.25, 0.25, roll));
+    // the water surface is level: inside the pool the chrome is flat and a
+    // touch darker, the dry ground keeps the wall's relief. Near the top of
+    // the level the whole sticker is water, whatever the distance says.
+    float wet = max(smoothstep(0.0, 0.05, sd), 1.0 - smoothstep(0.02, 0.10, hi - level));
+    float rollWet = -0.12 - 0.6 * dot(N.xy, Lk);
+    vec3 silverWet = mix(vec3(0.50, 0.52, 0.58), vec3(0.98, 0.99, 1.0),
+                         smoothstep(-0.25, 0.25, rollWet));
     vec3 core = vec3(0.012, 0.014, 0.022);
     // the shoreline is a crease between two sheets of chrome that both stand
     // proud: each rolls down into it, so the flank that faces the key light
@@ -516,7 +526,8 @@ void main() {
     float facing = dot(g, Lk) / max(length(g), 0.001);
     float flank = exp(-abs(sd) / 0.05) * fade;
     float relief = sign(sd) * facing * flank;
-    vec3 chrome = mix(silver, core, clamp(-relief, 0.0, 1.0));
+    vec3 chrome = mix(silver, silverWet, wet);
+    chrome = mix(chrome, core, clamp(-relief, 0.0, 1.0));
     chrome = mix(chrome, vec3(1.0), clamp(relief, 0.0, 1.0) * 0.85);
     // the crease itself: a thin dark core with an interference fringe on each side
     const float band = 0.018;
@@ -524,11 +535,12 @@ void main() {
     vec3 envL = mix(chrome, liquidFilm(thick), smoothstep(0.0, 0.10, thick));
     envL = mix(envL, core, smoothstep(0.42, 0.52, thick));
 
-    // two studio lights catch the raised edges
-    vec3 Nl = normalize(N + vec3(gw, 0.0) * (0.05 * uLiquid));
+    // two studio lights: the key follows the light control and catches the
+    // raised edges, the fill light stays put
+    vec3 Nl = normalize(N + vec3(gw, 0.0) * (0.05 * uLiquid * (1.0 - wet)));
     vec3 Rl = reflect(-V, Nl);
     envL += vec3(1.0, 0.98, 0.95) *
-            pow(max(dot(Rl, normalize(vec3(0.35, 0.8, 0.5))), 0.0), 30.0) * 1.6;
+            pow(max(dot(Rl, normalize(vec3(Lk * 0.9, 0.5))), 0.0), 30.0) * 1.6;
     envL += vec3(0.75, 0.85, 1.0) *
             pow(max(dot(Rl, normalize(vec3(-0.6, 0.3, 0.75))), 0.0), 12.0) * 0.5;
     float fresL = 0.80 + 0.20 * pow(1.0 - cosT, 3.0);
@@ -723,6 +735,9 @@ export class HoloRenderer {
   private mapsKey = ""
   private layerMeshes: THREE.Mesh[] = []
   private mapAspect = 1
+  /** liquid-metal preview clock: starts when the finish is switched on */
+  private liquidWasOn = false
+  private liquidEpoch = 0
   private tilt = new THREE.Vector2(0, 0)
   private tiltTarget = new THREE.Vector2(0, 0)
 
@@ -1278,10 +1293,16 @@ export class HoloRenderer {
     u.uInkTint.value = fin.inkTint ?? 0
     u.uLiquid.value = fin.liquid ?? 0
     // preview runs on its own clock; exports pass a phase that loops over
-    // the animation, so the surface returns to where it started
+    // the animation, so the surface returns to where it started. The clock
+    // starts when the finish is switched to liquid metal, so it always opens
+    // on dry ground with the shoreline just being born.
+    const liquidOn = (fin.liquid ?? 0) > 0.001
+    const now = performance.now()
+    if (liquidOn && !this.liquidWasOn) this.liquidEpoch = now
+    this.liquidWasOn = liquidOn
     // one fill and one drain per cycle: wrap the clock so it repeats forever
     u.uPhase.value =
-      (input.phase ?? (performance.now() / 1000) * 0.55) % (Math.PI * 2)
+      (input.phase ?? ((now - this.liquidEpoch) / 1000) * 0.55) % (Math.PI * 2)
     ;(u.uLight.value as THREE.Vector2).set(s.light.x, s.light.y)
 
     // blob shadow follows sticker size, offset away from the light
