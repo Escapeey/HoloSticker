@@ -6,7 +6,7 @@
 
 ### 功能
 
-- **图案**：上传 SVG / PNG / JPG / WebP，或点 8 个内置预设一键载入。
+- **图案**：上传 SVG / PNG / JPG / WebP，或点 8 个内置预设（透明背景的人物图）一键载入。
 - **质感**：全息、铬面、闪粉、亮面、哑光五种预设；「金属」类三种：钢纹金属、普通金属、液体金属。
 - **水面流动**：选中「液体金属」后出现的开关，默认关闭；打开后约 11 秒一个注水—退水循环，关闭时停在当前这一帧。
 - **参数**：贴纸尺寸、模切边、全息纹样（线性条带 / 放射爆发 / 箔面碎块）与强度、预览背景。
@@ -341,7 +341,7 @@ Vite 8 + React 19 + TypeScript 6 + Tailwind CSS v4 + shadcn/ui（radix-ui）+ th
 新增一个内置预设：
 
 1. 把 PNG 放进 `public/presets/`；
-2. 在 `src/components/Sidebar.tsx` 的 `imagePresets` 里加一条 `{ id, name, file }`，缩略图取景不理想时再加 `thumbClass`（如 `object-[50%_30%]`）。
+2. 在 `src/components/Sidebar.tsx` 的 `imagePresets` 里加一条 `{ id, name, file }`（缩略图统一从图片顶部裁切，人物头部要靠近顶部）。
 
 ## 9. 后续规划
 
